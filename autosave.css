@@ -7,6 +7,7 @@
 .wake-title-screen .dialog #modalActions{display:flex;justify-content:center;gap:22px;flex-wrap:nowrap;margin-top:34px;max-height:none;overflow:visible}
 .wake-title-screen .dialog #modalActions button{flex:1 1 0;min-width:0;max-width:340px;min-height:76px;font-size:27px;line-height:1.4;padding:18px 24px}
 .wake-title-screen button:disabled{opacity:.45;cursor:not-allowed}
+.wake-title-screen .dialog .wake-title-credit{margin:24px 0 0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:.05em;color:#7a5634;opacity:.9}
 .autosave-status{position:absolute;right:15px;bottom:5px;color:#5d4228;font-size:12px;pointer-events:none}.autosave-status.save-error{background:#fff1cf;color:#8a2318;max-width:420px;padding:4px 8px}
 @media(max-width:650px),(max-height:580px){
  .wake-title-screen .dialog{width:min(900px,96vw);max-height:none;padding:24px 18px}
@@ -15,4 +16,5 @@
  .wake-title-screen .dialog .wake-title p:not(.wake-title-sub){font-size:20px}
  .wake-title-screen .dialog #modalActions{gap:12px;margin-top:22px}
  .wake-title-screen .dialog #modalActions button{font-size:21px;min-height:58px;padding:12px}
+ .wake-title-screen .dialog .wake-title-credit{margin-top:16px;font-size:15px}
 }

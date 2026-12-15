@@ -66,3 +66,9 @@
    更新された `sw.js`・`pwa-version.json` を含めて GitHub へプッシュすると、すでにインストール済みの PWA にも次回起動時やタイトル画面復帰時に更新通知（「✨ 新しいバージョンが準備できました → 今すぐ更新」）が届き、再インストール不要で更新されます。
 
 > 詳しい維持ルール・AI向け開発ガイドラインは [`AI_DEVELOPMENT_GUIDE.md`](./AI_DEVELOPMENT_GUIDE.md) を参照してください。
+
+---
+
+## クレジット
+
+© 2026 Tovrinea Studio
