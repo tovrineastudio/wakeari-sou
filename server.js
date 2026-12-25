@@ -25,6 +25,8 @@ app.use((req, res, next) => {
   } else if (reqPath === '/manifest.webmanifest') {
     res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache');
+  } else if (reqPath === '/' || /\.(html|js|css)$/i.test(reqPath)) {
+    res.setHeader('Cache-Control', 'no-cache');
   }
   next();
 });

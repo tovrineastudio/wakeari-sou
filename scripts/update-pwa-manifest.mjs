@@ -15,6 +15,7 @@ const EXCLUDED_DIRS = new Set([
   '.git',
   '.aistudio',
   '.playwright-cli',
+  'public',
   'scripts',
   'dist'
 ]);

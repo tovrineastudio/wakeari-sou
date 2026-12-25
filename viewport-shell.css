@@ -261,6 +261,7 @@ html[data-screen="story"] #pwaTitleDock{
   display:none!important;
 }
 
+#langToggleBtn,
 #installBtn,
 #saveTransferBtn{
   display:inline-flex;
@@ -280,9 +281,32 @@ html[data-screen="story"] #pwaTitleDock{
   user-select:none;
   transition:transform .12s ease,filter .12s ease;
 }
+#langToggleBtn[hidden],
 #installBtn[hidden],
 #saveTransferBtn[hidden]{
   display:none!important;
+}
+#langToggleBtn{
+  gap:5px;
+  border:2px solid #d49d4f;
+  background:rgba(48,27,14,.92);
+  color:#fff2ce;
+  box-shadow:0 4px 12px rgba(0,0,0,.48);
+}
+#langToggleBtn .lang-pill{
+  padding:2px 6px;
+  border-radius:6px;
+  background:linear-gradient(180deg,#ffefc2,#e9b85b);
+  color:#341706;
+  font-weight:900;
+}
+#langToggleBtn .lang-sep{
+  opacity:.55;
+  font-weight:700;
+}
+#langToggleBtn .lang-alt{
+  opacity:.82;
+  font-weight:800;
 }
 #installBtn{
   border:2.5px solid #6b3c19;
@@ -296,15 +320,18 @@ html[data-screen="story"] #pwaTitleDock{
   color:#ffefc9;
   box-shadow:0 4px 12px rgba(0,0,0,.48);
 }
+#langToggleBtn:hover,
 #installBtn:hover,
 #saveTransferBtn:hover{
   filter:brightness(1.07);
   transform:translateY(-1px);
 }
+#langToggleBtn:active,
 #installBtn:active,
 #saveTransferBtn:active{
   transform:translateY(1px) scale(.98);
 }
+#langToggleBtn:focus-visible,
 #installBtn:focus-visible,
 #saveTransferBtn:focus-visible{
   outline:3px solid #ffe46b;
@@ -451,6 +478,7 @@ html[data-screen="story"] #pwaTitleDock{
     right:calc(env(safe-area-inset-right,0px) + 10px);
     gap:6px;
   }
+  #langToggleBtn,
   #installBtn,
   #saveTransferBtn{
     min-height:40px;

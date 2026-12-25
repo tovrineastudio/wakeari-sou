@@ -4,7 +4,7 @@
 /* PWA_MANIFEST_START */
 const APP_ID = "wakeari-sou";
 const CACHE_PREFIX = "wakeari-sou-";
-const APP_VERSION = "1.0.0-958d6a101e";
+const APP_VERSION = "1.0.0-3ce9991879";
 const CORE_ASSETS = [
   "./",
   "./assets/buttons/button_normal_a.png",
@@ -40,6 +40,8 @@ const CORE_ASSETS = [
   "./assets/icons/icon_room.png",
   "./assets/icons/icon_spike.png",
   "./assets/pwa/apple-touch-icon.png",
+  "./assets/pwa/favicon-16.png",
+  "./assets/pwa/favicon-32.png",
   "./assets/pwa/icon-192.png",
   "./assets/pwa/icon-512.png",
   "./assets/pwa/icon-maskable-512.png",
@@ -65,12 +67,15 @@ const CORE_ASSETS = [
   "./assets/traps/trap_sticky.png",
   "./assets/ui/ui_base.png.webp",
   "./assets/ui/ui_bottom_bar_v5.webp",
+  "./assets/ui/ui_bottom_bar_v7_en.webp",
   "./assets/ui/ui_bottom_bar_v7.webp",
   "./assets/ui/ui_bottom_bar.webp",
   "./assets/ui/ui_dialogue_box.webp",
+  "./assets/ui/ui_header_v5_en.webp",
   "./assets/ui/ui_header_v5.webp",
   "./assets/ui/ui_header.webp",
   "./assets/ui/ui_map_frame.webp",
+  "./assets/ui/ui_side_panel_v9_en.webp",
   "./assets/ui/ui_side_panel_v9.webp",
   "./assets/ui/ui_side_panel.webp",
   "./audio.css",
@@ -84,10 +89,12 @@ const CORE_ASSETS = [
   "./composition-v52.css",
   "./desktop-game.html",
   "./effects.css",
+  "./favicon.ico",
   "./game.html",
   "./game.js",
   "./guide.css",
   "./guide.js",
+  "./i18n.js",
   "./index.html",
   "./last-mile.css",
   "./layout-fix.css",
@@ -245,7 +252,9 @@ async function prefetchOptionalMedia() {
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(precacheCoreAtomically());
+  event.waitUntil(
+    precacheCoreAtomically().then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -253,6 +262,10 @@ self.addEventListener('activate', (event) => {
     (async () => {
       await cleanupOwnOldCaches();
       await self.clients.claim();
+      const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of clientList) {
+        client.postMessage({ type: 'WAK_PWA_UPDATED', version: APP_VERSION });
+      }
     })()
   );
 });

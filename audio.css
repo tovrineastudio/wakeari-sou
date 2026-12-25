@@ -138,6 +138,26 @@ body:has(#storyOverlay:not(.hidden)) #audioDock{
   cursor:pointer;
   height:18px;
 }
+.audio-lang-row{
+  margin-top:8px;
+  padding-top:9px;
+  border-top:1px solid #c9a16b;
+}
+.audio-lang-btn{
+  padding:3px 9px;
+  border:1.5px solid #8f6037;
+  border-radius:8px;
+  background:#fff7e2;
+  color:#5c3718;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+.audio-lang-btn[aria-pressed="true"]{
+  background:#2d7858;
+  border-color:#225c43;
+  color:#fff8e6;
+}
 @media(max-width:800px){
   #audioDock{
     top:auto;

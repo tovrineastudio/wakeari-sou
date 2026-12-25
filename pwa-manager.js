@@ -7,8 +7,10 @@
     'wakeari-story-unlocked-v1',
     'wakeari-audio-prefs-v1',
     'wakeari-guide-seen-v1',
-    'wakeari-stage1-coach-v1'
+    'wakeari-stage1-coach-v1',
+    'wakeari-lang-v1'
   ];
+  const t = (ja, en) => (window.WakeariI18n && window.WakeariI18n.isEn() ? en : ja);
 
   const root = document.documentElement;
   const frame = document.getElementById('game-frame');
@@ -38,6 +40,7 @@
   let deferredPrompt = null;
   let swReg = null;
   let waitingWorker = null;
+  let pendingUpdatedVersion = null;
   let activeVersion = null;
   let updateDismissedVersion = null;
   let reloadingForUpdate = false;
@@ -99,29 +102,35 @@
   function openInstallGuide() {
     if (!installHelpModal || !installHelpTitle || !installHelpIntro || !installHelpSteps) return;
     if (isIosDevice()) {
-      installHelpTitle.textContent = 'iPhone / iPad でアプリとして追加';
-      installHelpIntro.textContent =
-        'Safariの「ホーム画面に追加」からインストールすると、アドレスバーなしの横画面アプリとして起動できます。';
-      installHelpSteps.innerHTML =
-        '<li>Safariの画面下部（または上部）の「共有」ボタンをタップ</li>' +
-        '<li>メニューから「ホーム画面に追加」を選択</li>' +
-        '<li>ホーム画面の「わけあり荘」アイコンから起動</li>';
+      installHelpTitle.textContent = t('iPhone / iPad でアプリとして追加', 'Install on iPhone / iPad');
+      installHelpIntro.textContent = t(
+        'Safariの「ホーム画面に追加」からインストールすると、アドレスバーなしの横画面アプリとして起動できます。',
+        'Add this game from Safari to your Home Screen to launch it as a full-screen landscape app.'
+      );
+      installHelpSteps.innerHTML = t(
+        '<li>Safariの画面下部（または上部）の「共有」ボタンをタップ</li><li>メニューから「ホーム画面に追加」を選択</li><li>ホーム画面の「わけあり荘」アイコンから起動</li>',
+        '<li>Tap the <strong>Share</strong> button in Safari</li><li>Select <strong>Add to Home Screen</strong></li><li>Launch from the <strong>Wakeari Manor</strong> icon on your Home Screen</li>'
+      );
     } else if (isAndroidDevice()) {
-      installHelpTitle.textContent = 'Android でアプリとしてインストール';
-      installHelpIntro.textContent =
-        'ブラウザーのメニューからホーム画面に追加すると、アプリとして全画面・横画面で快適に遊べます。';
-      installHelpSteps.innerHTML =
-        '<li>Chromeなどの右上メニュー（⋮）をタップ</li>' +
-        '<li>「アプリをインストール」または「ホーム画面に追加」を選択</li>' +
-        '<li>ホーム画面の「わけあり荘」アイコンから起動</li>';
+      installHelpTitle.textContent = t('Android でアプリとしてインストール', 'Install on Android');
+      installHelpIntro.textContent = t(
+        'ブラウザーのメニューからホーム画面に追加すると、アプリとして全画面・横画面で快適に遊べます。',
+        'Add this game from your browser menu to play comfortably as a full-screen landscape app.'
+      );
+      installHelpSteps.innerHTML = t(
+        '<li>Chromeなどの右上メニュー（⋮）をタップ</li><li>「アプリをインストール」または「ホーム画面に追加」を選択</li><li>ホーム画面の「わけあり荘」アイコンから起動</li>',
+        '<li>Tap the top-right browser menu (⋮) in Chrome</li><li>Select <strong>Install app</strong> or <strong>Add to Home screen</strong></li><li>Launch from the <strong>Wakeari Manor</strong> icon on your Home Screen</li>'
+      );
     } else {
-      installHelpTitle.textContent = 'アプリとしてインストールする方法';
-      installHelpIntro.textContent =
-        '対応ブラウザー（Chrome / Edge など）では、アドレスバーのアイコンやメニューからアプリとして追加できます。通常のブラウザーのままでも全機能プレイ可能です。';
-      installHelpSteps.innerHTML =
-        '<li>Chrome / Edge のアドレスバー右端にあるインストールアイコンをクリック</li>' +
-        '<li>またはブラウザーメニューから「アプリをインストール」「ホーム画面に追加」を選択</li>' +
-        '<li>非対応ブラウザーでも通常どおりそのまま遊べます</li>';
+      installHelpTitle.textContent = t('アプリとしてインストールする方法', 'How to Install as an App');
+      installHelpIntro.textContent = t(
+        '対応ブラウザー（Chrome / Edge など）では、アドレスバーのアイコンやメニューからアプリとして追加できます。通常のブラウザーのままでも全機能プレイ可能です。',
+        'In supported browsers (Chrome, Edge, etc.), you can install from the address bar icon or browser menu. All features also work directly in the browser.'
+      );
+      installHelpSteps.innerHTML = t(
+        '<li>Chrome / Edge のアドレスバー右端にあるインストールアイコンをクリック</li><li>またはブラウザーメニューから「アプリをインストール」「ホーム画面に追加」を選択</li><li>非対応ブラウザーでも通常どおりそのまま遊べます</li>',
+        '<li>Click the install icon on the right side of the Chrome / Edge address bar</li><li>Or choose <strong>Install app</strong> from the browser menu</li><li>You can also keep playing directly in any browser</li>'
+      );
     }
     installHelpModal.hidden = false;
     installHelpClose?.focus();
@@ -145,7 +154,7 @@
         await promptEvent.prompt();
         const choice = await promptEvent.userChoice;
         if (choice && choice.outcome === 'accepted') {
-          showToast('アプリをインストールしています…');
+          showToast(t('アプリをインストールしています…', 'Installing app...'));
         }
       } catch {
         openInstallGuide();
@@ -165,7 +174,7 @@
     deferredPrompt = null;
     root.dataset.pwa = 'true';
     if (installBtn) installBtn.hidden = true;
-    showToast('ホーム画面に「わけあり荘」を追加しました！');
+    showToast(t('ホーム画面に「わけあり荘」を追加しました！', 'Added Wakeari Manor to your Home Screen!'));
   });
 
   if (installBtn) {
@@ -199,13 +208,14 @@
 
   // --- Safe Auto-Update Lifecycle ---
   function showUpdateBannerIfSafe() {
-    if (!updateBanner || !waitingWorker) return;
+    if (!updateBanner || (!waitingWorker && !pendingUpdatedVersion)) return;
     // Never interrupt gameplay or story playback; present banner only on Title Screen
     if (currentScreen() !== 'title') {
       updateBanner.hidden = true;
       return;
     }
-    if (updateDismissedVersion && updateDismissedVersion === activeVersion) {
+    const targetVer = pendingUpdatedVersion || activeVersion || 'pending';
+    if (updateDismissedVersion && updateDismissedVersion === targetVer) {
       return;
     }
     updateBanner.hidden = false;
@@ -227,22 +237,43 @@
   }
 
   function applyPendingUpdate() {
-    if (!waitingWorker) {
+    if (!waitingWorker && !pendingUpdatedVersion) {
       hideUpdateBanner();
       return;
     }
     flushGameAutosave();
     if (updateApplyBtn) {
       updateApplyBtn.disabled = true;
-      updateApplyBtn.textContent = '更新を適用中…';
+      updateApplyBtn.textContent = t('更新を適用中…', 'Updating...');
     }
+    reloadingForUpdate = true;
     window.setTimeout(() => {
-      try {
-        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-      } catch {
-        window.location.reload();
+      if (waitingWorker) {
+        try {
+          waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+          window.setTimeout(() => window.location.reload(), 900);
+          return;
+        } catch {
+          // fall through to reload
+        }
       }
+      window.location.reload();
     }, 90);
+  }
+
+  function trySafeAutoReloadOnTitle(newVersion) {
+    if (reloadingForUpdate || currentScreen() !== 'title') return false;
+    const guardKey = `wakeari-sw-reloaded-${newVersion || 'latest'}`;
+    try {
+      if (sessionStorage.getItem(guardKey)) return false;
+      sessionStorage.setItem(guardKey, '1');
+    } catch {
+      return false;
+    }
+    reloadingForUpdate = true;
+    flushGameAutosave();
+    window.setTimeout(() => window.location.reload(), 120);
+    return true;
   }
 
   function attachInstallingListener(worker) {
@@ -331,25 +362,43 @@
       return;
     }
 
+    const hadControllerAtStart = Boolean(navigator.serviceWorker.controller);
+
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (reloadingForUpdate) return;
-      // Only reload automatically if we explicitly accepted a waiting update
       if (waitingWorker) {
         reloadingForUpdate = true;
         window.location.reload();
+        return;
+      }
+      if (hadControllerAtStart) {
+        if (!trySafeAutoReloadOnTitle(pendingUpdatedVersion || 'controller')) {
+          pendingUpdatedVersion = pendingUpdatedVersion || 'updated';
+          showUpdateBannerIfSafe();
+        }
       }
     });
 
     navigator.serviceWorker.addEventListener('message', (event) => {
       const data = event.data;
       if (!data || typeof data !== 'object') return;
+      if (data.type === 'WAK_PWA_UPDATED' && data.version) {
+        if (activeVersion && data.version !== activeVersion) {
+          pendingUpdatedVersion = data.version;
+          updateDismissedVersion = null;
+          if (!trySafeAutoReloadOnTitle(data.version)) {
+            showUpdateBannerIfSafe();
+          }
+        }
+        return;
+      }
       if (data.type === 'WAK_PWA_MEDIA_READY' && data.cached >= data.total && data.total > 0) {
         const key = `wakeari-offline-toast-${data.version}`;
         try {
           if (!sessionStorage.getItem(key)) {
             sessionStorage.setItem(key, '1');
             if (currentScreen() === 'title') {
-              showToast('オフラインプレイの準備ができました。');
+              showToast(t('オフラインプレイの準備ができました。', 'Ready for offline play!'));
             }
           }
         } catch {
@@ -377,8 +426,8 @@
 
       await queryActiveSwStatus();
       scheduleMediaPrefetch();
-      // Gentle initial update check after startup settles
-      window.setTimeout(() => checkForUpdates(false), 4000);
+      // Promptly check for updates on startup
+      window.setTimeout(() => checkForUpdates(true), 600);
     } catch {
       // Service Worker registration unavailable (e.g. private browsing restrictions): game still plays normally
     }
@@ -389,7 +438,7 @@
   }
   if (updateLaterBtn) {
     updateLaterBtn.addEventListener('click', () => {
-      updateDismissedVersion = activeVersion || 'pending';
+      updateDismissedVersion = pendingUpdatedVersion || activeVersion || 'pending';
       hideUpdateBanner();
     });
   }
@@ -402,7 +451,7 @@
     const data = event.data;
     if (!data || data.type !== 'wakeari-screen-state') return;
     if (data.screen === 'title') {
-      if (waitingWorker) {
+      if (waitingWorker || pendingUpdatedVersion) {
         showUpdateBannerIfSafe();
       } else {
         checkForUpdates(false);
@@ -440,31 +489,31 @@
   }
 
   function validateBackupObject(parsed) {
-    if (!parsed || typeof parsed !== 'object') return 'バックアップ形式が正しくありません。';
+    if (!parsed || typeof parsed !== 'object') return t('バックアップ形式が正しくありません。', 'Invalid backup format.');
     if (parsed.appId !== APP_ID || parsed.formatVersion !== 1 || !parsed.data || typeof parsed.data !== 'object') {
-      return '「わけあり荘」のセーブデータ形式ではありません。';
+      return t('「わけあり荘」のセーブデータ形式ではありません。', 'This is not a valid Wakeari Manor save file.');
     }
     const keys = Object.keys(parsed.data).filter((k) => SAVE_KEYS.includes(k));
     if (keys.length === 0) {
-      return '復元できるセーブデータが含まれていません。';
+      return t('復元できるセーブデータが含まれていません。', 'No restorable save data found in this backup.');
     }
     // Validate autosave payload if present so corrupted data never overwrites a working save
     if (typeof parsed.data['wakeari-game-autosave-v1'] === 'string') {
       try {
         const inner = JSON.parse(parsed.data['wakeari-game-autosave-v1']);
         if (!inner || inner.version !== 1 || !inner.state || !Array.isArray(inner.state.tiles) || inner.state.tiles.length !== 240) {
-          return 'ゲーム進行データの内容が破損しているため復元を中止しました。';
+          return t('ゲーム進行データの内容が破損しているため復元を中止しました。', 'Game progress data appears corrupted. Restore canceled.');
         }
       } catch {
-        return 'ゲーム進行データのJSON解析に失敗しました。';
+        return t('ゲーム進行データのJSON解析に失敗しました。', 'Failed to parse game progress JSON.');
       }
     }
     if (typeof parsed.data['wakeari-story-unlocked-v1'] === 'string') {
       try {
         const st = JSON.parse(parsed.data['wakeari-story-unlocked-v1']);
-        if (!st || typeof st !== 'object') return '物語解放データの形式が不正です。';
+        if (!st || typeof st !== 'object') return t('物語解放データの形式が不正です。', 'Invalid story unlock data.');
       } catch {
-        return '物語解放データの解析に失敗しました。';
+        return t('物語解放データの解析に失敗しました。', 'Failed to parse story unlock data.');
       }
     }
     return null;
@@ -500,14 +549,14 @@
   function importSaveText(rawText) {
     const trimmed = (rawText || '').trim();
     if (!trimmed) {
-      setSaveStatus('復元したいバックアップデータ（JSON）を貼り付けるかファイルを選択してください。', true);
+      setSaveStatus(t('復元したいバックアップデータ（JSON）を貼り付けるかファイルを選択してください。', 'Please paste backup JSON or choose a file to restore.'), true);
       return false;
     }
     let parsed;
     try {
       parsed = JSON.parse(trimmed);
     } catch {
-      setSaveStatus('JSONの形式が正しくありません。全文をコピーして貼り付けてください。', true);
+      setSaveStatus(t('JSONの形式が正しくありません。全文をコピーして貼り付けてください。', 'Invalid JSON format. Please copy and paste the entire backup.'), true);
       return false;
     }
     const err = validateBackupObject(parsed);
@@ -522,17 +571,17 @@
         }
       }
     } catch {
-      setSaveStatus('端末の保存領域への書き込みに失敗しました。空き容量や設定をご確認ください。', true);
+      setSaveStatus(t('端末の保存領域への書き込みに失敗しました。空き容量や設定をご確認ください。', 'Failed to write to device storage. Please check available space and browser settings.'), true);
       return false;
     }
 
-    setSaveStatus('セーブデータを復元しました！ゲーム画面に反映します…', false);
+    setSaveStatus(t('セーブデータを復元しました！ゲーム画面に反映します…', 'Save data restored! Reloading game...'), false);
     window.setTimeout(() => {
       closeSaveModal();
       if (frame && frame.contentWindow) {
         frame.contentWindow.location.reload();
       }
-      showToast('セーブデータを復元しました。');
+      showToast(t('セーブデータを復元しました。', 'Save data restored.'));
     }, 500);
     return true;
   }
@@ -558,9 +607,9 @@
           saveExportArea.select();
           document.execCommand('copy');
         }
-        setSaveStatus('バックアップデータをクリップボードにコピーしました。', false);
+        setSaveStatus(t('バックアップデータをクリップボードにコピーしました。', 'Backup copied to clipboard.'), false);
       } catch {
-        setSaveStatus('コピーに失敗しました。テキスト欄を全選択してコピーしてください。', true);
+        setSaveStatus(t('コピーに失敗しました。テキスト欄を全選択してコピーしてください。', 'Copy failed. Please select all text in the box and copy manually.'), true);
       }
     });
   }
@@ -577,7 +626,7 @@
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setSaveStatus('セーブデータファイル（JSON）を保存しました。', false);
+      setSaveStatus(t('セーブデータファイル（JSON）を保存しました。', 'Saved backup JSON file.'), false);
     });
   }
   if (saveImportFile) {
@@ -587,10 +636,10 @@
       const reader = new FileReader();
       reader.onload = () => {
         if (saveImportArea) saveImportArea.value = String(reader.result || '');
-        setSaveStatus('ファイルを読み込みました。「セーブデータを復元」を押して反映してください。', false);
+        setSaveStatus(t('ファイルを読み込みました。「セーブデータを復元」を押して反映してください。', 'File loaded. Click "Restore Save" to apply.'), false);
       };
       reader.onerror = () => {
-        setSaveStatus('ファイルの読み込みに失敗しました。', true);
+        setSaveStatus(t('ファイルの読み込みに失敗しました。', 'Failed to read file.'), true);
       };
       reader.readAsText(file);
     });

@@ -23,21 +23,48 @@ const StoryUI=(()=>{
  for(const [chapter,image] of [[3,'story_03'],[4,'story_04'],[5,'story_05'],[7,'story_07'],[10,'story_10'],[11,'story_11'],[13,'story_13']]) chapters[chapter-1][1]=image;
  const storageKey='wakeari-story-unlocked-v1';let maxReached=1,endingUnlocked=false;
  try{const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');maxReached=Math.max(1,Math.min(15,Number(saved.maxReached)||1));endingUnlocked=!!saved.endingUnlocked}catch{}
- let overlay=null,previousFocus=null,currentPresentation=null,sessionListener=null;
+ let overlay=null,previousFocus=null,currentPresentation=null,sessionListener=null,activeView=null;
+ const isEn=()=>!!(typeof window!=='undefined'&&window.WakeariI18n&&window.WakeariI18n.isEn());
+ const t=(ja,en)=>isEn()?en:ja;
+ function chapterData(index){
+  const [jaTitle,image,jaLines,jaNote]=chapters[index];
+  const enData=isEn()?window.WakeariI18n?.STORY_CHAPTERS_EN?.[index]:null;
+  return {
+   header:isEn()?`Chapter ${index+1}: ${enData?.title||jaTitle}`:`第${index+1}話　${jaTitle}`,
+   title:enData?.title||jaTitle,
+   image,
+   lines:enData?.lines||jaLines,
+   note:enData?enData.note||null:jaNote||null
+  };
+ }
+ function endingData(){
+  const enEnd=isEn()?window.WakeariI18n?.STORY_ENDING_EN:null;
+  return {title:enEnd?.title||ending.title,image:ending.image,lines:enEnd?.lines||ending.lines};
+ }
  function save(){try{localStorage.setItem(storageKey,JSON.stringify({maxReached,endingUnlocked}))}catch{}}
  function reached(index){maxReached=Math.max(maxReached,Math.min(15,index+1));save()}
- function ensure(){if(overlay)return overlay;overlay=document.createElement('section');overlay.className='story-overlay hidden';overlay.id='storyOverlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','物語');document.body.append(overlay);return overlay}
- function close(){currentPresentation=null;if(!overlay)return;overlay.classList.add('hidden');overlay.innerHTML='';previousFocus?.focus?.();sessionListener?.()}
- function imageTag(name){return name?`<img class="story-still" src="assets/story/${name}.webp" alt="物語の挿絵" onerror="this.parentElement.classList.add('story-no-image');this.remove()">`:''}
- function display(title,image,lines,note,buttonText,onDone,fromArchive=false){previousFocus=document.activeElement;let box=ensure();box.classList.remove('hidden');const longScene=lines.length>5;box.innerHTML=`<div class="story-card story-scene${longScene?' story-ending':''}${note?' story-with-note':''}"><div class="story-art ${image?'':'story-no-image'}">${imageTag(image)}</div><div class="story-header">${title}</div><div class="story-dialogue">${lines.map(x=>`<p>${escape(x)}</p>`).join('')}${note?`<div class="story-note">${escape(note)}</div>`:''}</div><div class="story-controls"><button type="button" class="story-primary">${buttonText}</button></div></div>`;box.querySelector('button').onclick=()=>{if(typeof WakeariAudio!=='undefined')WakeariAudio.playSfx('ui_click');close();onDone?.()};box.querySelector('button').focus();sessionListener?.()}
- function escape(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
- function showChapter(index,onDone){if(index<0||index>=15)return;currentPresentation={kind:'chapter',index};reached(index);const [title,image,lines,note]=chapters[index];display(`第${index+1}話　${title}`,image,lines,note,'防衛準備へ',onDone)}
- function showEnding(onTitle){currentPresentation={kind:'ending'};endingUnlocked=true;save();display(ending.title,ending.image,ending.lines,null,'タイトルへ戻る',onTitle)}
- function showTitle(onStart){display('立ち退きません！ ～地下のわけあり荘～','story_01_opening',['わけあり荘へようこそ。','住人たちと一緒に、全15話を守り抜こう！'],null,'はじめる',onStart)}
- function openArchive(currentIndex){currentPresentation=null;reached(currentIndex);const box=ensure();previousFocus=document.activeElement;box.classList.remove('hidden');box.innerHTML=`<div class="story-card story-archive"><div class="story-header">物語を振り返る</div><p class="story-archive-help">到達した物語をいつでも見返せます。戦闘や管理費は変わりません。</p><div class="story-archive-list">${chapters.map(([title],i)=>`<button type="button" data-story-index="${i}" ${i>=maxReached?'disabled':''}>第${i+1}話　${escape(title)}${i>=maxReached?' 🔒':''}</button>`).join('')}<button type="button" data-story-ending ${endingUnlocked?'':'disabled'}>エンディング${endingUnlocked?'':' 🔒'}</button></div><div class="story-controls"><button type="button" class="story-primary" data-story-close>閉じる</button></div></div>`;box.querySelector('[data-story-close]').onclick=()=>{if(typeof WakeariAudio!=='undefined')WakeariAudio.playSfx('ui_click');close()};box.querySelectorAll('[data-story-index]').forEach(b=>b.onclick=()=>{if(typeof WakeariAudio!=='undefined')WakeariAudio.playSfx('ui_click');const i=Number(b.dataset.storyIndex),[title,image,lines,note]=chapters[i];display(`第${i+1}話　${title}`,image,lines,note,'回想を閉じる',undefined,true)});const end=box.querySelector('[data-story-ending]');end.onclick=()=>{if(typeof WakeariAudio!=='undefined')WakeariAudio.playSfx('ui_click');display(ending.title,ending.image,ending.lines,null,'回想を閉じる',undefined,true)};box.querySelector('[data-story-close]').focus()}
+ function ensure(){if(overlay)return overlay;overlay=document.createElement('section');overlay.className='story-overlay hidden';overlay.id='storyOverlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',t('物語','Story'));document.body.append(overlay);return overlay}
+ function close(){currentPresentation=null;activeView=null;if(!overlay)return;overlay.classList.add('hidden');overlay.innerHTML='';previousFocus?.focus?.();sessionListener?.()}
+ function imageTag(name){return name?`<img class="story-still" src="assets/story/${name}.webp" alt="${escape(t('物語の挿絵','Story illustration'))}" onerror="this.parentElement.classList.add('story-no-image');this.remove()">`:''}
+ function display(title,image,lines,note,buttonText,onDone,fromArchive=false){previousFocus=document.activeElement;let box=ensure();box.setAttribute('aria-label',t('物語','Story'));box.classList.remove('hidden');const longScene=lines.length>5;box.innerHTML=`<div class="story-card story-scene${longScene?' story-ending':''}${note?' story-with-note':''}"><div class="story-art ${image?'':'story-no-image'}">${imageTag(image)}</div><div class="story-header">${escape(title)}</div><div class="story-dialogue">${lines.map(x=>`<p>${escape(x)}</p>`).join('')}${note?`<div class="story-note">${escape(note)}</div>`:''}</div><div class="story-controls"><button type="button" class="story-primary">${escape(buttonText)}</button></div></div>`;box.querySelector('button').onclick=()=>{if(typeof WakeariAudio!=='undefined')WakeariAudio.playSfx('ui_click');close();onDone?.()};box.querySelector('button').focus();sessionListener?.()}
+ function escape(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function showChapter(index,onDone){if(index<0||index>=15)return;currentPresentation={kind:'chapter',index};activeView={kind:'chapter',index,onDone};reached(index);const d=chapterData(index);display(d.header,d.image,d.lines,d.note,t('防衛準備へ','To Prep Phase'),onDone)}
+ function showEnding(onTitle){currentPresentation={kind:'ending'};activeView={kind:'ending',onTitle};endingUnlocked=true;save();const d=endingData();display(d.title,d.image,d.lines,null,t('タイトルへ戻る','Back to Title'),onTitle)}
+ function showTitle(onStart){activeView={kind:'title',onStart};display(t('立ち退きません！ ～地下のわけあり荘～',"We Won't Move Out! ~The Quirky Basement Manor~"),'story_01_opening',isEn()?['Welcome to Wakeari Manor.','Team up with the residents to defend all 15 chapters!']:['わけあり荘へようこそ。','住人たちと一緒に、全15話を守り抜こう！'],null,t('はじめる','Start'),onStart)}
+ function openArchive(currentIndex){currentPresentation=null;activeView={kind:'archive',currentIndex};reached(currentIndex);const box=ensure();box.setAttribute('aria-label',t('物語','Story'));previousFocus=document.activeElement;box.classList.remove('hidden');box.innerHTML=`<div class="story-card story-archive"><div class="story-header">${escape(t('物語を振り返る','Story Archive'))}</div><p class="story-archive-help">${escape(t('到達した物語をいつでも見返せます。戦闘や管理費は変わりません。','Rewatch any unlocked chapter anytime. Your battle progress and Funds will not change.'))}</p><div class="story-archive-list">${chapters.map((_,i)=>{const d=chapterData(i);return `<button type="button" data-story-index="${i}" ${i>=maxReached?'disabled':''}>${escape(d.header)}${i>=maxReached?' 🔒':''}</button>`}).join('')}<button type="button" data-story-ending ${endingUnlocked?'':'disabled'}>${escape(t('エンディング','Ending'))}${endingUnlocked?'':' 🔒'}</button></div><div class="story-controls"><button type="button" class="story-primary" data-story-close>${escape(t('閉じる','Close'))}</button></div></div>`;box.querySelector('[data-story-close]').onclick=()=>{if(typeof WakeariAudio!=='undefined')WakeariAudio.playSfx('ui_click');close()};box.querySelectorAll('[data-story-index]').forEach(b=>b.onclick=()=>{if(typeof WakeariAudio!=='undefined')WakeariAudio.playSfx('ui_click');const i=Number(b.dataset.storyIndex),d=chapterData(i);activeView={kind:'archive_chapter',index:i};display(d.header,d.image,d.lines,d.note,t('回想を閉じる','Close Scene'),undefined,true)});const end=box.querySelector('[data-story-ending]');end.onclick=()=>{if(typeof WakeariAudio!=='undefined')WakeariAudio.playSfx('ui_click');const d=endingData();activeView={kind:'archive_ending'};display(d.title,d.image,d.lines,null,t('回想を閉じる','Close Scene'),undefined,true)};box.querySelector('[data-story-close]').focus()}
  function restore(snapshot,onTitle,onChapterDone){
-  if(snapshot?.kind==='chapter'&&chapters[snapshot.index]){const [title,image,lines,note]=chapters[snapshot.index];currentPresentation={kind:'chapter',index:snapshot.index};display(`第${snapshot.index+1}話　${title}`,image,lines,note,'防衛準備へ',snapshot.index===0?onChapterDone:undefined)}
-  else if(snapshot?.kind==='ending'){currentPresentation={kind:'ending'};display(ending.title,ending.image,ending.lines,null,'タイトルへ戻る',onTitle)}
+  if(snapshot?.kind==='chapter'&&chapters[snapshot.index]){const onDone=snapshot.index===0?onChapterDone:undefined;currentPresentation={kind:'chapter',index:snapshot.index};activeView={kind:'chapter',index:snapshot.index,onDone};const d=chapterData(snapshot.index);display(d.header,d.image,d.lines,d.note,t('防衛準備へ','To Prep Phase'),onDone)}
+  else if(snapshot?.kind==='ending'){currentPresentation={kind:'ending'};activeView={kind:'ending',onTitle};const d=endingData();display(d.title,d.image,d.lines,null,t('タイトルへ戻る','Back to Title'),onTitle)}
+ }
+ if(typeof window!=='undefined'&&window.WakeariI18n){
+  window.WakeariI18n.onChange(()=>{
+   if(!overlay||overlay.classList.contains('hidden')||!activeView)return;
+   if(activeView.kind==='chapter'){const d=chapterData(activeView.index);display(d.header,d.image,d.lines,d.note,t('防衛準備へ','To Prep Phase'),activeView.onDone)}
+   else if(activeView.kind==='ending'){const d=endingData();display(d.title,d.image,d.lines,null,t('タイトルへ戻る','Back to Title'),activeView.onTitle)}
+   else if(activeView.kind==='archive'){openArchive(activeView.currentIndex)}
+   else if(activeView.kind==='archive_chapter'){const d=chapterData(activeView.index);display(d.header,d.image,d.lines,d.note,t('回想を閉じる','Close Scene'),undefined,true)}
+   else if(activeView.kind==='archive_ending'){const d=endingData();display(d.title,d.image,d.lines,null,t('回想を閉じる','Close Scene'),undefined,true)}
+  });
  }
  return {snapshot:()=>overlay&&!overlay.classList.contains('hidden')?currentPresentation:null,restore,onSessionChange:fn=>{sessionListener=fn},showChapter,showEnding,showTitle,openArchive,reached,close,isOpen:()=>!!overlay&&!overlay.classList.contains('hidden'),chapters,ending};
 })();

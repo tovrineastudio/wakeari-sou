@@ -20,6 +20,8 @@
   const helpModal = document.getElementById('fullscreenHelpModal');
   const helpCloseBtn = document.getElementById('fullscreenHelpClose');
   const shellToast = document.getElementById('shellToast');
+  const langToggleBtn = document.getElementById('langToggleBtn');
+  const t = (ja, en) => (window.WakeariI18n && window.WakeariI18n.isEn() ? en : ja);
 
   let currentScreen = 'title';
   let currentScale = 1;
@@ -178,7 +180,9 @@
     root.dataset.pwa = standalone ? 'true' : 'false';
     fsBtn.classList.toggle('is-fullscreen', active);
     fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    const tip = active ? '全画面表示を解除 (EXIT FULLSCREEN)' : '全画面表示にする (FULLSCREEN)';
+    const tip = active
+      ? t('全画面表示を解除 (EXIT FULLSCREEN)', 'Exit Fullscreen (EXIT FULLSCREEN)')
+      : t('全画面表示にする (FULLSCREEN)', 'Enter Fullscreen (FULLSCREEN)');
     fsBtn.setAttribute('aria-label', tip);
     fsBtn.setAttribute('title', tip);
     if (fsLabel) {
@@ -196,11 +200,17 @@
     }
     if (rotateTitle && rotateDesc) {
       if (env.standalone && env.device === 'phone') {
-        rotateTitle.textContent = '端末を横向きにしてください';
-        rotateDesc.textContent = 'アプリ版は横画面でのプレイを標準としています。端末を横向きにすると画面いっぱいに表示されます。';
+        rotateTitle.textContent = t('端末を横向きにしてください', 'Please rotate your device to landscape');
+        rotateDesc.textContent = t(
+          'アプリ版は横画面でのプレイを標準としています。端末を横向きにすると画面いっぱいに表示されます。',
+          'Landscape view is standard for the app. Rotate your device horizontally for the best full-screen view.'
+        );
       } else {
-        rotateTitle.textContent = '横画面でのプレイをおすすめします';
-        rotateDesc.textContent = '端末を横向きにすると地下マップが画面いっぱいに表示されます。';
+        rotateTitle.textContent = t('横画面でのプレイをおすすめします', 'Landscape mode recommended');
+        rotateDesc.textContent = t(
+          '端末を横向きにすると地下マップが画面いっぱいに表示されます。',
+          'Rotate your device horizontally to view the entire underground map comfortably.'
+        );
       }
     }
     const shouldShow = isCompactOrTouchDevice(vw, vh) && !portraitDismissed;
@@ -311,11 +321,11 @@
     }
 
     if (isStandalonePwa()) {
-      showToast('すでにホーム画面アプリとして全画面表示中です。');
+      showToast(t('すでにホーム画面アプリとして全画面表示中です。', 'Already running fullscreen as a Home Screen app.'));
     } else if (isIosDevice()) {
       openHelpModal();
     } else {
-      showToast('このブラウザー環境では全画面表示を利用できません。通常表示のままプレイできます。');
+      showToast(t('このブラウザー環境では全画面表示を利用できません。通常表示のままプレイできます。', 'Fullscreen is unavailable in this browser. You can keep playing in normal view.'));
     }
   }
 
@@ -329,7 +339,7 @@
     updateFullscreenButton();
     scheduleLayout();
     if (!isFullscreen()) {
-      showToast('全画面表示に切り替えられませんでした。通常表示のままプレイできます。');
+      showToast(t('全画面表示に切り替えられませんでした。通常表示のままプレイできます。', 'Could not enter fullscreen. You can keep playing in normal view.'));
     }
   }
 
@@ -456,6 +466,21 @@
   // Mount game.html directly into the unified scaled frame
   if (frame && (!frame.getAttribute('src') || frame.getAttribute('src') === 'about:blank')) {
     frame.src = buildFrameSrc();
+  }
+
+  if (langToggleBtn && window.WakeariI18n) {
+    langToggleBtn.addEventListener('click', () => {
+      window.WakeariI18n.toggleLang();
+    });
+  }
+  if (window.WakeariI18n) {
+    const syncShellLang = () => {
+      window.WakeariI18n.syncShellDocument();
+      updateFullscreenButton();
+      scheduleLayout();
+    };
+    window.WakeariI18n.onChange(syncShellLang);
+    syncShellLang();
   }
 
   updateFullscreenButton();
