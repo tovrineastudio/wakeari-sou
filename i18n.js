@@ -220,7 +220,7 @@ window.WakeariI18n = (() => {
 
   const STAGES_EN = [
     { name: 'First Eviction Notice', warning: 'Chompo naps after 3 bites—watch the hallway while he snoozes!' },
-    { name: 'Rookie Orientation Gone Wrong', warning: 'Yoshida arrives in staggered groups of 3. Smart resident placement is key!' },
+    { name: 'Rookie Orientation Chaos', warning: 'Yoshida arrives in staggered groups of 3. Smart resident placement is key!' },
     { name: 'The Veteran Clocks In', warning: 'Veteran Gen enters behind Yoshida! He spots dangerous traps and dodges them.' },
     { name: 'Underground Survey, Please', warning: 'Surveyor Hakari arrives! He speeds up and guides nearby crew members.' },
     { name: 'Which Way Is the Shortcut?', warning: 'Watch out for both speed buffs and trap-dodging.' },
@@ -228,11 +228,11 @@ window.WakeariI18n = (() => {
     { name: 'Demolition Duty: Gonda', warning: 'Crusher Gonda arrives! A tough foe who smashes traps & devices.' },
     { name: 'How’s Construction Going?', warning: 'Trap-dodgers and device-smashers strike together!' },
     { name: 'Walls Are Just Decoration', warning: 'High-HP Gonda advances with Hakari’s speed support!' },
-    { name: 'Chief Stamp’s Site Inspection', warning: 'Chief Stamp arrives! He boosts nearby allies’ attack & office work speed.' },
+    { name: 'Chief Stamp’s Inspection', warning: 'Chief Stamp arrives! He boosts nearby allies’ attack & office work speed.' },
     { name: 'By End of Business Today', warning: 'A stacked squad with overlapping support buffs!' },
-    { name: 'Mandatory Overtime, Everyone!', warning: 'Multiple waves are marching in back-to-back!' },
+    { name: 'Mandatory Overtime!', warning: 'Multiple waves are marching in back-to-back!' },
     { name: 'Final Eviction Notice', warning: 'Watch out for combined support buffs and trap evasion.' },
-    { name: 'Director Tachibana’s Surprise Audit', warning: 'Boss alert: Director Tachibana! Spike-resistant and rallies his whole team.' },
+    { name: 'Tachibana’s Surprise Audit', warning: 'Boss alert: Director Tachibana! Spike-resistant and rallies his whole team.' },
     { name: 'We Won’t Move Out!', warning: 'Final showdown! All 6 crew types charge in across 3–4 squads!' }
   ];
 

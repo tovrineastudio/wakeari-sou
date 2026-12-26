@@ -4,7 +4,7 @@
 /* PWA_MANIFEST_START */
 const APP_ID = "wakeari-sou";
 const CACHE_PREFIX = "wakeari-sou-";
-const APP_VERSION = "1.0.0-3ce9991879";
+const APP_VERSION = "1.0.0-b7b725bf65";
 const CORE_ASSETS = [
   "./",
   "./assets/buttons/button_normal_a.png",
