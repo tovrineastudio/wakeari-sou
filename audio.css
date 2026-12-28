@@ -143,14 +143,25 @@ body:has(#storyOverlay:not(.hidden)) #audioDock{
   padding-top:9px;
   border-top:1px solid #c9a16b;
 }
+.audio-lang-row .audio-row-top{
+  flex-direction:column;
+  align-items:stretch;
+  gap:6px;
+}
+.audio-lang-row .audio-row-controls{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;
+}
 .audio-lang-btn{
-  padding:3px 9px;
+  padding:4px 5px;
   border:1.5px solid #8f6037;
   border-radius:8px;
   background:#fff7e2;
   color:#5c3718;
-  font-size:12px;
+  font-size:11.5px;
   font-weight:800;
+  white-space:nowrap;
   cursor:pointer;
 }
 .audio-lang-btn[aria-pressed="true"]{

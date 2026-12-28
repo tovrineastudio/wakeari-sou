@@ -32,8 +32,13 @@ const WakeariGuide = (() => {
     }
   }
 
-  const isEn = () => typeof window !== 'undefined' && !!window.WakeariI18n && window.WakeariI18n.isEn();
-  const t = (ja, en) => (isEn() ? en : ja);
+  const getLang = () => (typeof window !== 'undefined' && window.WakeariI18n ? window.WakeariI18n.getLang() : 'ja');
+  const isEn = () => getLang() === 'en';
+  const isEs = () => getLang() === 'es';
+  const t = (ja, en, es) =>
+    typeof window !== 'undefined' && window.WakeariI18n && window.WakeariI18n.pick
+      ? window.WakeariI18n.pick(ja, en, es)
+      : isEs() && es != null ? es : isEn() ? en : ja;
 
   const STEPS_JA = [
     {
@@ -405,8 +410,193 @@ const WakeariGuide = (() => {
     }
   ];
 
+  const STEPS_ES = [
+    {
+      tabLabel: '1. Reglas',
+      title: '¡Defiende la Pensión Wakeari!',
+      caption: 'Detén a los agentes que entran por la izquierda antes de que llenen la Oficina al 100%',
+      visual: () => `
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor">
+            <span class="gv-walker is-marching"><img src="assets/enemies/enemy_yoshida.png" alt="" onerror="this.textContent='👷'"></span>
+          </div>
+          <div class="gv-tile floor">
+            <img src="assets/traps/trap_spike.png" alt="" onerror="this.textContent='📌'">
+            <span class="gv-pop">-20</span>
+          </div>
+          <div class="gv-tile room"><img src="assets/characters/pakuzo.png" alt="" onerror="this.textContent='🍖'"></div>
+          <div class="gv-tile floor"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+        <div class="gv-meter" aria-hidden="true">
+          <span>Avance Oficina</span>
+          <span class="gv-meter-bar"><i></i></span>
+          <span>100% = Desalojo</span>
+        </div>
+      `,
+      points: [
+        'Derrota a todos los agentes de desalojo que entran por la <strong>Entrada (🚪)</strong> antes de que tomen la <strong>Oficina (📜)</strong> a la derecha.',
+        'Si trabajan dentro de la Oficina, la barra superior <strong>Avance Oficina</strong> sube. Al llegar al <strong>100%</strong> pierdes.',
+        'Cada uno de los 15 capítulos alterna entre <strong>Fase de Preparación</strong> (cavar y colocar) y <strong>Asalto</strong> (combate automático).'
+      ],
+      tip: '¡Empiezas con 150 Fondos! Derrotar agentes y superar capítulos te da más Fondos.'
+    },
+    {
+      tabLabel: '2. Cavar',
+      title: 'Paso 1: Elige "Cavar" y Conecta el Camino',
+      caption: 'Abre la pestaña "Cavar" → elige "Cavar 1 Casilla" y toca paredes junto al suelo libre.',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-tabs">
+            <span class="gv-tab is-picked">⛏ Cavar</span>
+            <span class="gv-tab">🏠 Hogar</span>
+            <span class="gv-tab">🪤 Trampas</span>
+          </div>
+          <span class="gv-arrow">→</span>
+          <span class="gv-tool is-picked"><img src="assets/icons/icon_dig.png" alt="" onerror="this.style.display='none'">Cavar 1 Casilla (-5)</span>
+        </div>
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor"></div>
+          <div class="gv-tile wall is-dig-anim is-green"><span class="gv-hand">👆</span></div>
+          <div class="gv-tile wall is-dig-anim"></div>
+          <div class="gv-tile bedrock" title="Roca Madre"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+      `,
+      points: [
+        'En la Caja del Casero, abre <strong>Cavar</strong> → <strong>Cavar 1 Casilla</strong> (5 Fondos) y toca muros pegados al suelo, Entrada u Oficina.',
+        '<strong>Debe existir un pasillo conectado de Entrada a Oficina para iniciar el asalto.</strong>',
+        'La <strong>Roca Madre</strong> gris y los bordes no se cavan (Romper Roca se desbloquea en el Cap. 6). Usa <strong>Rellenar (+5)</strong> para corregir.'
+      ],
+      tip: '¡Primero rodea la Roca Madre para conectar la Entrada con la Oficina!'
+    },
+    {
+      tabLabel: '3. Hogar',
+      title: 'Paso 2: Elige "Hogar" e Instala Vecinos',
+      caption: 'Elige un vecino en "Hogar" y toca la esquina superior izquierda de un área verde 3×3.',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-tabs">
+            <span class="gv-tab">⛏ Cavar</span>
+            <span class="gv-tab is-picked">🏠 Hogar</span>
+            <span class="gv-tab">🪤 Trampas</span>
+          </div>
+          <span class="gv-arrow">→</span>
+          <span class="gv-tool is-picked"><img src="assets/characters/pakuzo.png" alt="" onerror="this.style.display='none'">Zampón (3×3)</span>
+        </div>
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-grid gv-grid-3x3">
+            <div class="gv-tile floor is-room-anim is-green"><span class="gv-hand">👆</span></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"><img src="assets/characters/pakuzo.png" alt="" onerror="this.textContent='🍖'"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+          </div>
+          <div class="gv-tool"><img src="assets/characters/bibirine.png" alt="" onerror="this.style.display='none'">Tiemblina (20)</div>
+        </div>
+      `,
+      points: [
+        'Elige un inquilino en <strong>Hogar</strong> y toca la <strong>esquina superior izquierda</strong> de un suelo libre suficiente (hay tres espacios 3×3 iniciales).',
+        'Aliados del Cap. 1: <strong>Zampón</strong> (3×3, 25 Fondos; siesta 3s tras 3 mordiscos) y <strong>Tiemblina</strong> (3×3, 20 Fondos, da la alarma). ¡En el Cap. 2 llega <strong>Pisotón</strong> (5×4)!',
+        'Al preparar, toca un cuarto y luego otro espacio libre para <strong>mudarlo gratis</strong>. <strong>Desalojar</strong> devuelve el 100% del coste.'
+      ],
+      tip: '¡Verde = listo! Amarillo indica falta de espacio o Fondos; rojo indica obstáculo.'
+    },
+    {
+      tabLabel: '4. Trampas',
+      title: 'Paso 3: Pon "Trampas" en los Pasillos',
+      caption: 'Elige Trampa Púas o Bocina Ruidosa en "Trampas" y toca un pasillo normal.',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-tabs">
+            <span class="gv-tab">⛏ Cavar</span>
+            <span class="gv-tab">🏠 Hogar</span>
+            <span class="gv-tab is-picked">🪤 Trampas</span>
+          </div>
+          <span class="gv-arrow">→</span>
+          <span class="gv-tool is-picked"><img src="assets/traps/trap_spike.png" alt="" onerror="this.style.display='none'">Trampa Púas (15)</span>
+          <span class="gv-tool"><img src="assets/traps/trap_noise.png" alt="" onerror="this.style.display='none'">Bocina Ruidosa (15)</span>
+        </div>
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor"><span class="gv-walker is-marching"><img src="assets/enemies/enemy_yoshida.png" alt="" onerror="this.textContent='👷'"></span></div>
+          <div class="gv-tile floor is-green">
+            <img src="assets/traps/trap_spike.png" alt="" onerror="this.textContent='📌'">
+            <span class="gv-hand">👆</span>
+          </div>
+          <div class="gv-tile floor">
+            <img src="assets/traps/trap_noise.png" alt="" onerror="this.textContent='🔔'">
+            <span class="gv-pop">-5</span>
+          </div>
+          <div class="gv-tile floor"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+      `,
+      points: [
+        'Elige un equipo en <strong>Trampas</strong> y toca cualquier <strong>pasillo libre normal</strong> (fuera de cuartos, Entrada y Oficina).',
+        '<strong>Trampa Púas</strong> (15) hace 20 de daño al pisarla; <strong>Bocina Ruidosa</strong> (15) hace 5 en área y despierta a Pisotón (más trampas desde Cap. 4).',
+        'Toca una trampa al preparar para <strong>moverla gratis</strong>. Quitar una sin usar con <strong>Quitar Trampa</strong> devuelve el <strong>100%</strong>.'
+      ],
+      tip: '¡Incluso una sola Trampa Púas en el paso obligado desgasta muchísimo a la cuadrilla!'
+    },
+    {
+      tabLabel: '5. Rivales',
+      title: '¡Revisa Rutas y Trucos de Cada Agente!',
+      caption: 'Activa "Ver Ruta ON" para ver el trayecto azul y contrarrestar cada especialidad',
+      visual: () => `
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor is-route"></div>
+          <div class="gv-tile floor is-route"><img src="assets/traps/trap_spike.png" alt="" onerror="this.textContent='📌'"></div>
+          <div class="gv-tile floor is-route"></div>
+          <div class="gv-tile room"><img src="assets/characters/bibirine.png" alt="" onerror="this.textContent='🐰'"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+        <div class="gv-enemy-cards" aria-hidden="true">
+          <div class="gv-enemy-mini"><img src="assets/enemies/enemy_yoshida.png" alt="" onerror="this.style.display='none'"><div><strong>Yoshida (Cap.1+)</strong><br>Gira a la derecha</div></div>
+          <div class="gv-enemy-mini"><img src="assets/enemies/enemy_gen.png" alt="" onerror="this.style.display='none'"><div><strong>Gen (Cap.3+)</strong><br>Esquiva púas/fosos</div></div>
+          <div class="gv-enemy-mini"><img src="assets/enemies/enemy_gonda.png" alt="" onerror="this.style.display='none'"><div><strong>Gonda (Cap.7+)</strong><br>Destroza equipos</div></div>
+        </div>
+      `,
+      points: [
+        'Usa <strong>Ver Ruta ON/OFF</strong> (se activa sola al elegir trampas) para ver en azul claro el camino probable de los agentes.',
+        'Superpón el <strong>rango de detección (amarillo)</strong> de tus vecinos y trampas sobre la ruta azul para maximizar el daño.',
+        'Más adelante llegan <strong>Gen</strong> (esquiva trampas) y <strong>Gonda</strong> (rompe equipos). Revisa siempre el panel <strong>Desalojo en Camino</strong> abajo a la derecha.'
+      ],
+      tip: '¡Cavar un recorrido con curvas da mucho más tiempo a tus vecinos y trampas!'
+    },
+    {
+      tabLabel: '6. Batalla',
+      title: '¿Listo? ¡Que Vengan los de Desalojo!',
+      caption: 'Pulsa "¡Que Vengan!" abajo para empezar. Si pierdes, puedes ajustar y reintentar sin límites',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <span class="gv-start-btn" style="position:relative">📣 ¡Que Vengan!<span class="gv-hand">👆</span></span>
+        </div>
+        <div class="gv-row" aria-hidden="true">
+          <span class="gv-tool"><img src="assets/icons/icon_pause.png" alt="" onerror="this.style.display='none'">Pausa</span>
+          <span class="gv-tool">▶ ×1</span>
+          <span class="gv-tool">▶▶ ×2</span>
+          <span class="gv-tool" style="position:relative"><img src="assets/icons/icon_money.png" alt="" onerror="this.style.display='none'">Objetos hallados<span class="gv-pop is-gold">+10</span></span>
+        </div>
+      `,
+      points: [
+        'Con <strong>al menos 1 vecino</strong> y el <strong>camino Entrada–Oficina listo</strong>, pulsa <strong>📣 ¡Que Vengan!</strong> para iniciar la defensa.',
+        'Los vecinos y trampas actúan solos. Usa los botones sobre el mapa para <strong>Pausar</strong> o cambiar la velocidad (<strong>×1 / ×2</strong>).',
+        'Si pierdes, pulsa <strong>Editar y Reintentar</strong> para volver justo antes del asalto. ¡Reabre esta guía desde <strong>📖 Guía</strong> arriba!'
+      ],
+      tip: '¡Todo listo! Prueba ahora "Cavar → Hogar → Trampas" en el Capítulo 1.'
+    }
+  ];
+
   function getSteps() {
-    return isEn() ? STEPS_EN : STEPS_JA;
+    return isEs() ? STEPS_ES : isEn() ? STEPS_EN : STEPS_JA;
   }
 
   let currentStep = 0;
@@ -421,40 +611,40 @@ const WakeariGuide = (() => {
     if (dockEl) {
       const btn = dockEl.querySelector('#guideOpenBtn');
       if (btn) {
-        btn.textContent = t('📖 遊び方', '📖 Guide');
-        btn.setAttribute('aria-label', t('遊び方ガイドを開く', 'Open Beginner Guide'));
-        btn.setAttribute('title', t('遊び方ガイドを開く', 'Open Beginner Guide'));
+        btn.textContent = t('📖 遊び方', '📖 Guide', '📖 Guía');
+        btn.setAttribute('aria-label', t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida'));
+        btn.setAttribute('title', t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida'));
       }
     }
     if (coachEl) {
-      coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide'));
+      coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide', 'Guía paso a paso Cap. 1'));
       const gBtn = coachEl.querySelector('#coachGuideBtn');
-      if (gBtn) gBtn.textContent = t('📖 詳しく', '📖 Details');
+      if (gBtn) gBtn.textContent = t('📖 詳しく', '📖 Details', '📖 Ver más');
       const cBtn = coachEl.querySelector('#coachCloseBtn');
-      if (cBtn) cBtn.setAttribute('aria-label', t('ナビを閉じる', 'Hide Guide Bar'));
+      if (cBtn) cBtn.setAttribute('aria-label', t('ナビを閉じる', 'Hide Guide Bar', 'Ocultar barra guía'));
     }
     if (overlayEl) {
       const steps = getSteps();
       const headTitle = overlayEl.querySelector('.guide-head-title');
-      if (headTitle) headTitle.textContent = t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide');
+      if (headTitle) headTitle.textContent = t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide', '📖 Guía de Pensión Wakeari');
       const closeTop = overlayEl.querySelector('#guideCloseTop');
       if (closeTop) {
-        closeTop.textContent = t('✕ 閉じる', '✕ Close');
-        closeTop.setAttribute('aria-label', t('ガイドを途中で閉じる', 'Close guide'));
+        closeTop.textContent = t('✕ 閉じる', '✕ Close', '✕ Cerrar');
+        closeTop.setAttribute('aria-label', t('ガイドを途中で閉じる', 'Close guide', 'Cerrar guía'));
       }
       const nav = overlayEl.querySelector('#guideStepNav');
       if (nav) {
-        nav.setAttribute('aria-label', t('ガイドのステップ', 'Guide steps'));
+        nav.setAttribute('aria-label', t('ガイドのステップ', 'Guide steps', 'Pasos de la guía'));
         nav.innerHTML = steps
           .map((st, idx) => `<button type="button" class="guide-step-tab" data-guide-step="${idx}">${st.tabLabel}</button>`)
           .join('');
       }
       const prevBtn = overlayEl.querySelector('#guidePrevBtn');
-      if (prevBtn) prevBtn.textContent = t('← 前へ', '← Back');
+      if (prevBtn) prevBtn.textContent = t('← 前へ', '← Back', '← Atrás');
       const skipBtn = overlayEl.querySelector('#guideSkipBtn');
-      if (skipBtn) skipBtn.textContent = t('途中で閉じる', 'Skip Guide');
+      if (skipBtn) skipBtn.textContent = t('途中で閉じる', 'Skip Guide', 'Saltar guía');
       const moguruImg = overlayEl.querySelector('.guide-moguru-tip img');
-      if (moguruImg) moguruImg.alt = t('大家・モグル', 'Landlord Moguru');
+      if (moguruImg) moguruImg.alt = t('大家・モグル', 'Landlord Moguru', 'Casero Moguru');
       renderStep();
     }
     lastCoachSignature = '';
@@ -465,7 +655,7 @@ const WakeariGuide = (() => {
     if (dockEl || typeof document === 'undefined' || !document.body) return;
     dockEl = document.createElement('div');
     dockEl.id = 'guideDock';
-    dockEl.innerHTML = `<button id="guideOpenBtn" type="button" aria-label="${t('遊び方ガイドを開く', 'Open Beginner Guide')}" title="${t('遊び方ガイドを開く', 'Open Beginner Guide')}">${t('📖 遊び方', '📖 Guide')}</button>`;
+    dockEl.innerHTML = `<button id="guideOpenBtn" type="button" aria-label="${t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida')}" title="${t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida')}">${t('📖 遊び方', '📖 Guide', '📖 Guía')}</button>`;
     document.body.append(dockEl);
     const btn = dockEl.querySelector('#guideOpenBtn');
     btn.addEventListener('click', (e) => {
@@ -479,7 +669,7 @@ const WakeariGuide = (() => {
     if (coachEl || typeof document === 'undefined' || !document.body) return;
     coachEl = document.createElement('aside');
     coachEl.id = 'stage1Coach';
-    coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide'));
+    coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide', 'Guía paso a paso Cap. 1'));
     coachEl.hidden = true;
     coachEl.innerHTML = `
       <img class="coach-moguru" src="assets/hero/character_moguru(1).png" alt="" onerror="this.style.display='none'">
@@ -488,8 +678,8 @@ const WakeariGuide = (() => {
         <span class="coach-text" id="coachText"></span>
       </div>
       <div class="coach-actions">
-        <button type="button" class="coach-mini-btn" id="coachGuideBtn">${t('📖 詳しく', '📖 Details')}</button>
-        <button type="button" class="coach-mini-btn" id="coachCloseBtn" aria-label="${t('ナビを閉じる', 'Hide Guide Bar')}">✕</button>
+        <button type="button" class="coach-mini-btn" id="coachGuideBtn">${t('📖 詳しく', '📖 Details', '📖 Ver más')}</button>
+        <button type="button" class="coach-mini-btn" id="coachCloseBtn" aria-label="${t('ナビを閉じる', 'Hide Guide Bar', 'Ocultar barra guía')}">✕</button>
       </div>
     `;
     document.body.append(coachEl);
@@ -519,26 +709,26 @@ const WakeariGuide = (() => {
       <div class="guide-card" id="guideCard">
         <header class="guide-head">
           <div class="guide-head-left">
-            <h2 class="guide-head-title">${t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide')}</h2>
+            <h2 class="guide-head-title">${t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide', '📖 Guía de Pensión Wakeari')}</h2>
             <span class="guide-step-count" id="guideStepCount">1 / ${steps.length}</span>
           </div>
-          <button type="button" class="guide-close-top" id="guideCloseTop" aria-label="${t('ガイドを途中で閉じる', 'Close guide')}">${t('✕ 閉じる', '✕ Close')}</button>
+          <button type="button" class="guide-close-top" id="guideCloseTop" aria-label="${t('ガイドを途中で閉じる', 'Close guide', 'Cerrar guía')}">${t('✕ 閉じる', '✕ Close', '✕ Cerrar')}</button>
         </header>
-        <nav class="guide-step-nav" id="guideStepNav" aria-label="${t('ガイドのステップ', 'Guide steps')}"></nav>
+        <nav class="guide-step-nav" id="guideStepNav" aria-label="${t('ガイドのステップ', 'Guide steps', 'Pasos de la guía')}"></nav>
         <div class="guide-body" id="guideBody">
           <h3 class="guide-step-title" id="guideStepTitle"></h3>
           <div class="guide-visual" id="guideVisual"></div>
           <ul class="guide-points" id="guidePoints"></ul>
           <div class="guide-moguru-tip">
-            <img src="assets/hero/character_moguru(1).png" alt="${t('大家・モグル', 'Landlord Moguru')}" onerror="this.style.display='none'">
+            <img src="assets/hero/character_moguru(1).png" alt="${t('大家・モグル', 'Landlord Moguru', 'Casero Moguru')}" onerror="this.style.display='none'">
             <span id="guideTipText"></span>
           </div>
         </div>
         <footer class="guide-foot">
-          <button type="button" class="guide-btn" id="guidePrevBtn">${t('← 前へ', '← Back')}</button>
+          <button type="button" class="guide-btn" id="guidePrevBtn">${t('← 前へ', '← Back', '← Atrás')}</button>
           <div class="guide-foot-right">
-            <button type="button" class="guide-btn is-ghost" id="guideSkipBtn">${t('途中で閉じる', 'Skip Guide')}</button>
-            <button type="button" class="guide-btn is-primary" id="guideNextBtn">${t('次へ →', 'Next →')}</button>
+            <button type="button" class="guide-btn is-ghost" id="guideSkipBtn">${t('途中で閉じる', 'Skip Guide', 'Saltar guía')}</button>
+            <button type="button" class="guide-btn is-primary" id="guideNextBtn">${t('次へ →', 'Next →', 'Siguiente →')}</button>
           </div>
         </footer>
       </div>
@@ -605,7 +795,11 @@ const WakeariGuide = (() => {
     overlayEl.querySelector('#guideStepTitle').textContent = step.title;
     overlayEl.querySelector('#guideVisual').innerHTML = `${step.visual()}<div class="gv-caption">${step.caption}</div>`;
     overlayEl.querySelector('#guidePoints').innerHTML = step.points.map((p) => `<li>${p}</li>`).join('');
-    overlayEl.querySelector('#guideTipText').textContent = isEn() ? `Moguru: "${step.tip}"` : `モグル：「${step.tip}」`;
+    overlayEl.querySelector('#guideTipText').textContent = isEs()
+      ? `Moguru: "${step.tip}"`
+      : isEn()
+        ? `Moguru: "${step.tip}"`
+        : `モグル：「${step.tip}」`;
 
     const tabs = overlayEl.querySelectorAll('.guide-step-tab');
     tabs.forEach((btn, i) => {
@@ -620,7 +814,7 @@ const WakeariGuide = (() => {
     prevBtn.disabled = currentStep === 0;
     const isLast = currentStep === steps.length - 1;
     skipBtn.hidden = isLast;
-    nextBtn.textContent = isLast ? t('さあ、始めよう！', 'Let’s Play!') : t('次へ →', 'Next →');
+    nextBtn.textContent = isLast ? t('さあ、始めよう！', 'Let’s Play!', '¡A Jugar!') : t('次へ →', 'Next →', 'Siguiente →');
 
     const bodyEl = overlayEl.querySelector('#guideBody');
     if (bodyEl) bodyEl.scrollTop = 0;
@@ -827,44 +1021,44 @@ const WakeariGuide = (() => {
     let targetTile = null;
 
     if (!info.connected) {
-      stepBadge = t('ステージ1手順 1 / 4（通路を掘る）', 'Ch.1 Step 1 / 4 (Dig a Path)');
+      stepBadge = t('ステージ1手順 1 / 4（通路を掘る）', 'Ch.1 Step 1 / 4 (Dig a Path)', 'Cap.1 Paso 1 / 4 (Cava un Camino)');
       if (info.activeTab !== 'dig') {
-        text = t('右の「⛏ 掘る」タブを選んで、地下の壁を掘ろう！', 'Select the "Dig" tab on the right to carve a hallway!');
+        text = t('右の「⛏ 掘る」タブを選んで、地下の壁を掘ろう！', 'Select the "Dig" tab on the right to carve a hallway!', '¡Elige la pestaña "Cavar" a la derecha para abrir paso!');
         targetSelector = '#tabs button[data-tab="dig"]';
       } else if (info.mode !== 'dig') {
-        text = t('「1マス掘る（-5）」を選んで壁をタップしよう！', 'Pick "Dig 1 Tile (-5)" and tap a wall!');
+        text = t('「1マス掘る（-5）」を選んで壁をタップしよう！', 'Pick "Dig 1 Tile (-5)" and tap a wall!', '¡Elige "Cavar 1 Casilla (-5)" y toca un muro!');
         targetSelector = '#tools button[data-mode="dig"]';
       } else {
         targetTile = findNextDigTile(info.tiles);
-        text = t('光っている壁をタップ！ 入口から管理室まで道をつなごう', 'Tap the glowing wall to connect Entry and Office!');
+        text = t('光っている壁をタップ！ 入口から管理室まで道をつなごう', 'Tap the glowing wall to connect Entry and Office!', '¡Toca el muro brillante para unir Entrada y Oficina!');
       }
     } else if (!info.units || info.units.length === 0) {
-      stepBadge = t('ステージ1手順 2 / 4（住人を配置）', 'Ch.1 Step 2 / 4 (Place a Resident)');
+      stepBadge = t('ステージ1手順 2 / 4（住人を配置）', 'Ch.1 Step 2 / 4 (Place a Resident)', 'Cap.1 Paso 2 / 4 (Instala un Vecino)');
       if (info.activeTab !== 'home') {
-        text = t('道がつながった！ 次は「🏠 住まい」タブを押そう', 'Path connected! Now select the "Homes" tab.');
+        text = t('道がつながった！ 次は「🏠 住まい」タブを押そう', 'Path connected! Now select the "Homes" tab.', '¡Camino listo! Ahora abre la pestaña "Hogar".');
         targetSelector = '#tabs button[data-tab="home"]';
       } else if (info.mode !== 'pak' && info.mode !== 'bibi') {
-        text = t('「パクゾー（-25）」か「ビビリーヌ（-20）」を選ぼう！', 'Pick "Chompo (-25)" or "Jitterina (-20)"!');
+        text = t('「パクゾー（-25）」か「ビビリーヌ（-20）」を選ぼう！', 'Pick "Chompo (-25)" or "Jitterina (-20)"!', '¡Elige a "Zampón (-25)" o "Tiemblina (-20)"!');
         targetSelector = '#tools button[data-mode="pak"]';
       } else {
         targetTile = findResidentSpot(info.tiles, info.rooms, info.equip);
-        text = t('光っている3×3空き床の「左上マス」をタップして配置！', 'Tap the glowing top-left tile of an open 3×3 area!');
+        text = t('光っている3×3空き床の「左上マス」をタップして配置！', 'Tap the glowing top-left tile of an open 3×3 area!', '¡Toca la esquina superior izquierda del área 3×3 brillante!');
       }
     } else if ((!info.equip || Object.keys(info.equip).length === 0) && info.money >= 15) {
-      stepBadge = t('ステージ1手順 3 / 4（罠を仕掛ける）', 'Ch.1 Step 3 / 4 (Set a Trap)');
+      stepBadge = t('ステージ1手順 3 / 4（罠を仕掛ける）', 'Ch.1 Step 3 / 4 (Set a Trap)', 'Cap.1 Paso 3 / 4 (Pon una Trampa)');
       if (info.activeTab !== 'trap') {
-        text = t('住人が入居したよ！ 「🪤 罠」タブを押して設備を選ぼう', 'Resident moved in! Open the "Traps" tab next.');
+        text = t('住人が入居したよ！ 「🪤 罠」タブを押して設備を選ぼう', 'Resident moved in! Open the "Traps" tab next.', '¡Vecino instalado! Abre ahora la pestaña "Trampas".');
         targetSelector = '#tabs button[data-tab="trap"]';
       } else if (info.mode !== 'spike' && info.mode !== 'noise') {
-        text = t('「トゲ罠（-15）」か「騒音装置（-15）」を選ぼう！', 'Pick "Spike Trap (-15)" or "Noise Maker (-15)"!');
+        text = t('「トゲ罠（-15）」か「騒音装置（-15）」を選ぼう！', 'Pick "Spike Trap (-15)" or "Noise Maker (-15)"!', '¡Elige "Trampa Púas (-15)" o "Bocina Ruidosa (-15)"!');
         targetSelector = '#tools button[data-mode="spike"]';
       } else {
         targetTile = findTrapSpot(info.tiles, info.rooms, info.units, info.equip);
-        text = t('光っている通路マスをタップして罠を仕掛けよう！', 'Tap the glowing hallway tile to set your trap!');
+        text = t('光っている通路マスをタップして罠を仕掛けよう！', 'Tap the glowing hallway tile to set your trap!', '¡Toca el pasillo brillante para colocar tu trampa!');
       }
     } else {
-      stepBadge = t('ステージ1手順 4 / 4（防衛スタート）', 'Ch.1 Step 4 / 4 (Start Defense)');
-      text = t('準備OK！ 下の「📣 立ち退き業者を迎える」で戦闘開始！', 'All set! Hit "Bring On the Crew!" below to begin!');
+      stepBadge = t('ステージ1手順 4 / 4（防衛スタート）', 'Ch.1 Step 4 / 4 (Start Defense)', 'Cap.1 Paso 4 / 4 (¡A Defender!)');
+      text = t('準備OK！ 下の「📣 立ち退き業者を迎える」で戦闘開始！', 'All set! Hit "Bring On the Crew!" below to begin!', '¡Todo listo! Pulsa "¡Que Vengan!" abajo para empezar.');
       targetSelector = '#start';
     }
 

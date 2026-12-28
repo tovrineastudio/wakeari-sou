@@ -4,7 +4,7 @@
 /* PWA_MANIFEST_START */
 const APP_ID = "wakeari-sou";
 const CACHE_PREFIX = "wakeari-sou-";
-const APP_VERSION = "1.0.0-b7b725bf65";
+const APP_VERSION = "1.0.0-5a2e1de4f2";
 const CORE_ASSETS = [
   "./",
   "./assets/buttons/button_normal_a.png",
@@ -68,14 +68,17 @@ const CORE_ASSETS = [
   "./assets/ui/ui_base.png.webp",
   "./assets/ui/ui_bottom_bar_v5.webp",
   "./assets/ui/ui_bottom_bar_v7_en.webp",
+  "./assets/ui/ui_bottom_bar_v7_es.webp",
   "./assets/ui/ui_bottom_bar_v7.webp",
   "./assets/ui/ui_bottom_bar.webp",
   "./assets/ui/ui_dialogue_box.webp",
   "./assets/ui/ui_header_v5_en.webp",
+  "./assets/ui/ui_header_v5_es.webp",
   "./assets/ui/ui_header_v5.webp",
   "./assets/ui/ui_header.webp",
   "./assets/ui/ui_map_frame.webp",
   "./assets/ui/ui_side_panel_v9_en.webp",
+  "./assets/ui/ui_side_panel_v9_es.webp",
   "./assets/ui/ui_side_panel_v9.webp",
   "./assets/ui/ui_side_panel.webp",
   "./audio.css",

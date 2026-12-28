@@ -920,7 +920,7 @@ const WakeariAudio = (() => {
   // --- Audio UI Dock (Mounted on document.body so it stays active even when .app-shell is inert) ---
   function mountUI() {
     if (document.getElementById('audioDock')) return;
-    const t = (ja, en) => (window.WakeariI18n && window.WakeariI18n.isEn() ? en : ja);
+    const t = (ja, en, es) => (window.WakeariI18n ? window.WakeariI18n.pick(ja, en, es) : ja);
 
     const dock = document.createElement('div');
     dock.id = 'audioDock';
@@ -957,6 +957,7 @@ const WakeariAudio = (() => {
             <div class="audio-row-controls">
               <button type="button" class="audio-lang-btn" id="audioLangJaBtn">日本語</button>
               <button type="button" class="audio-lang-btn" id="audioLangEnBtn">English</button>
+              <button type="button" class="audio-lang-btn" id="audioLangEsBtn">Español</button>
             </div>
           </div>
         </div>
@@ -972,6 +973,7 @@ const WakeariAudio = (() => {
     const langRowLabel = dock.querySelector('#langRowLabel');
     const langJaBtn = dock.querySelector('#audioLangJaBtn');
     const langEnBtn = dock.querySelector('#audioLangEnBtn');
+    const langEsBtn = dock.querySelector('#audioLangEsBtn');
     const bgmMuteBtn = dock.querySelector('#bgmMuteBtn');
     const sfxMuteBtn = dock.querySelector('#sfxMuteBtn');
     const bgmSlider = dock.querySelector('#bgmSlider');
@@ -993,19 +995,20 @@ const WakeariAudio = (() => {
       sfxMuteBtn.setAttribute('aria-pressed', String(prefs.sfxEnabled));
 
       const allOff = (!prefs.bgmEnabled || bgmVal === 0) && (!prefs.sfxEnabled || sfxVal === 0);
-      toggleBtn.textContent = allOff ? t('🔇 消音', '🔇 Muted') : t('♪ 音量', '♪ Sound');
-      toggleBtn.title = t('BGM・効果音・言語設定', 'Audio & Language Settings');
+      toggleBtn.textContent = allOff ? t('🔇 消音', '🔇 Muted', '🔇 Silencio') : t('♪ 音量', '♪ Sound', '♪ Sonido');
+      toggleBtn.title = t('BGM・効果音・言語設定', 'Audio & Language Settings', 'Ajustes de audio e idioma');
       toggleBtn.classList.toggle('is-muted', allOff);
-      popover.setAttribute('aria-label', t('サウンド・言語設定', 'Audio & Language Settings'));
-      if (popTitle) popTitle.textContent = t('♪ サウンド・設定', '♪ Sound & Settings');
-      if (closeBtn) closeBtn.textContent = t('閉じる', 'Close');
-      if (sfxLabel) sfxLabel.textContent = t('効果音', 'SFX');
-      bgmSlider.setAttribute('aria-label', t('BGM音量', 'BGM Volume'));
-      sfxSlider.setAttribute('aria-label', t('効果音音量', 'SFX Volume'));
-      if (langRowLabel) langRowLabel.textContent = t('🌐 言語', '🌐 Language');
-      const en = !!(window.WakeariI18n && window.WakeariI18n.isEn());
-      if (langJaBtn) langJaBtn.setAttribute('aria-pressed', String(!en));
-      if (langEnBtn) langEnBtn.setAttribute('aria-pressed', String(en));
+      popover.setAttribute('aria-label', t('サウンド・言語設定', 'Audio & Language Settings', 'Ajustes de audio e idioma'));
+      if (popTitle) popTitle.textContent = t('♪ サウンド・設定', '♪ Sound & Settings', '♪ Sonido y Ajustes');
+      if (closeBtn) closeBtn.textContent = t('閉じる', 'Close', 'Cerrar');
+      if (sfxLabel) sfxLabel.textContent = t('効果音', 'SFX', 'Efectos');
+      bgmSlider.setAttribute('aria-label', t('BGM音量', 'BGM Volume', 'Volumen BGM'));
+      sfxSlider.setAttribute('aria-label', t('効果音音量', 'SFX Volume', 'Volumen de efectos'));
+      if (langRowLabel) langRowLabel.textContent = t('🌐 言語', '🌐 Language', '🌐 Idioma');
+      const cur = window.WakeariI18n ? window.WakeariI18n.getLang() : 'ja';
+      if (langJaBtn) langJaBtn.setAttribute('aria-pressed', String(cur === 'ja'));
+      if (langEnBtn) langEnBtn.setAttribute('aria-pressed', String(cur === 'en'));
+      if (langEsBtn) langEsBtn.setAttribute('aria-pressed', String(cur === 'es'));
     }
 
     function setOpen(open) {
@@ -1036,6 +1039,12 @@ const WakeariAudio = (() => {
       langEnBtn.addEventListener('click', () => {
         playSfx('ui_click');
         window.WakeariI18n?.setLang('en');
+      });
+    }
+    if (langEsBtn) {
+      langEsBtn.addEventListener('click', () => {
+        playSfx('ui_click');
+        window.WakeariI18n?.setLang('es');
       });
     }
 
