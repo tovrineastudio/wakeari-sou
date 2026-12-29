@@ -150,7 +150,7 @@ body:has(#storyOverlay:not(.hidden)) #audioDock{
 }
 .audio-lang-row .audio-row-controls{
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:5px;
 }
 .audio-lang-btn{

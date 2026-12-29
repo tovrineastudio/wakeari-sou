@@ -1,24 +1,32 @@
-/* Shared JA/EN/ES localization engine & curated comedy-strategy translations for 立ち退きません！ ～地下のわけあり荘～ */
+/* Shared JA/EN/ES/PT-BR localization engine & curated comedy-strategy translations for 立ち退きません！ ～地下のわけあり荘～ */
 window.WakeariI18n = (() => {
   'use strict';
 
   const STORAGE_KEY = 'wakeari-lang-v1';
-  const SUPPORTED_LANGS = ['ja', 'en', 'es'];
+  const SUPPORTED_LANGS = ['ja', 'en', 'es', 'pt-BR'];
   const listeners = new Set();
 
   function normalizeLang(v) {
-    return v === 'en' || v === 'es' ? v : 'ja';
+    if (v === 'en' || v === 'es') return v;
+    if (typeof v === 'string' && v.toLowerCase().startsWith('pt')) return 'pt-BR';
+    return 'ja';
   }
 
   function detectInitialLang() {
     try {
       const qs = new URLSearchParams(window.location.search || '');
       const qLang = qs.get('lang');
-      if (SUPPORTED_LANGS.includes(qLang)) return qLang;
+      if (qLang) {
+        const norm = normalizeLang(qLang);
+        if (norm !== 'ja' || qLang === 'ja') return norm;
+      }
     } catch {}
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (SUPPORTED_LANGS.includes(saved)) return saved;
+      if (saved) {
+        const norm = normalizeLang(saved);
+        if (norm !== 'ja' || saved === 'ja') return norm;
+      }
     } catch {}
     return 'ja';
   }
@@ -84,7 +92,13 @@ window.WakeariI18n = (() => {
 
   const isEn = () => currentLang === 'en';
   const isEs = () => currentLang === 'es';
-  const pick = (ja, en, es) => (currentLang === 'es' ? (es !== undefined ? es : en) : currentLang === 'en' ? en : ja);
+  const isPt = () => currentLang === 'pt-BR';
+  const pick = (ja, en, es, pt) => {
+    if (currentLang === 'pt-BR') return pt !== undefined ? pt : en;
+    if (currentLang === 'es') return es !== undefined ? es : en;
+    if (currentLang === 'en') return en;
+    return ja;
+  };
 
   // Sync across iframe <-> shell and across tabs
   if (typeof window !== 'undefined') {
@@ -93,13 +107,19 @@ window.WakeariI18n = (() => {
         return;
       }
       const data = event.data;
-      if (data && data.type === 'wakeari-lang-change' && SUPPORTED_LANGS.includes(data.lang)) {
-        setLang(data.lang, { persist: false, broadcast: false });
+      if (data && data.type === 'wakeari-lang-change' && typeof data.lang === 'string') {
+        const norm = normalizeLang(data.lang);
+        if (SUPPORTED_LANGS.includes(norm)) {
+          setLang(norm, { persist: false, broadcast: false });
+        }
       }
     });
     window.addEventListener('storage', (event) => {
-      if (event.key === STORAGE_KEY && SUPPORTED_LANGS.includes(event.newValue)) {
-        setLang(event.newValue, { persist: false, broadcast: false });
+      if (event.key === STORAGE_KEY && typeof event.newValue === 'string') {
+        const norm = normalizeLang(event.newValue);
+        if (SUPPORTED_LANGS.includes(norm)) {
+          setLang(norm, { persist: false, broadcast: false });
+        }
       }
     });
   }
@@ -784,66 +804,418 @@ window.WakeariI18n = (() => {
     '物音': 'Ruido'
   };
 
+  // --- Curated Game Dictionaries (Brazilian Portuguese — Comedy-Strategy Tone, Compact for Zero Overflow) ---
+  const RESIDENTS_PT = {
+    pak: {
+      name: 'Bocão',
+      shortDesc: '3×3 / Persegue e morde; tira soneca de 3s ao encher.',
+      desc: 'Persegue e morde invasores perto. Tira uma soneca de 3s a cada 3 mordidas.',
+      legend: 'Azul = Ronda / Amarelo = Detecta / Vermelho = Ataque',
+      weakness: 'Soneca ao encher'
+    },
+    bibi: {
+      name: 'Tremelica',
+      shortDesc: '3×3 / Foge e dispara alarme ao avistar invasores.',
+      desc: 'Ao ver invasores, foge e toca o alarme. Seu grito dá 5 de dano ao redor.',
+      legend: 'Amarelo = Alarme 5q / Verde = Apoio 6q / Roxo = Rota',
+      weakness: 'Pouco dano direto'
+    },
+    dos: {
+      name: 'Pisão',
+      shortDesc: '5×4 (20 q.) / Acorda com barulho para golpe em área.',
+      desc: 'Acorda com barulho ou briga, avança até o som com golpes em área e volta a dormir.',
+      legend: 'Azul = Avanço 7q / Vermelho = Golpe área 2q',
+      weakness: 'Demora a acordar'
+    },
+    pika: {
+      name: 'Brilhinho',
+      shortDesc: '3×4 / Conserta equipamentos em 6s (até 2/onda).',
+      desc: 'Conserta e fortalece armadilhas. Armadilhas fortalecidas causam dano extra.',
+      legend: 'Amarelo = Conserta 6q / Verde = Reforça 4q',
+      weakness: 'Demora a acordar'
+    },
+    mie: {
+      name: 'Metidinha',
+      shortDesc: '4×4 / Se exibe perto de aliados acordados (ATQ 9).',
+      desc: 'Se exibe com aliados (ATQ 9, combo +8). Atrai invasores ao quarto por 5s (10 dano na porta, 12s CD).',
+      legend: 'Verde = Aliado 3q / Vermelho = Ataque 1q',
+      weakness: 'Precisa de aliados perto'
+    },
+    mayo: {
+      name: 'Perdidão',
+      shortDesc: '4×2 / Patrulha corredores e reduz velocidade em 30%.',
+      desc: 'Patrulha soltando esporos tóxicos que reduzem velocidade em 30% e envenenam por 3s.',
+      legend: 'Azul = Patrulha 8q / Vermelho = Esporo 1q',
+      weakness: 'Pouco dano direto'
+    }
+  };
+
+  const ENEMIES_PT = {
+    y: {
+      name: 'Novato Yoshida',
+      shortName: 'Yoshida',
+      ability: 'Sem habilidade especial',
+      route: 'Explora priorizando Direita → Reto → Esquerda → Voltar'
+    },
+    g: {
+      name: 'Veterano Gen',
+      shortName: 'Gen',
+      ability: 'Enxerga Piso Espinhos e Alçapões e desvia ileso',
+      route: 'Prefere trechos novos, lembra becos e faz desvios seguros'
+    },
+    h: {
+      name: 'Medidor Hakari',
+      shortName: 'Hakari',
+      ability: 'Aliados a 3 q.: +15% velocidade e guia pela rota curta',
+      route: 'Conhece o menor caminho e guia os colegas'
+    },
+    d: {
+      name: 'Demolidor Gonda',
+      shortName: 'Gonda',
+      ability: 'Quebra armadilhas e equipamentos ao lado',
+      route: 'Explora priorizando Reto → Direita → Esquerda → Voltar'
+    },
+    k: {
+      name: 'Chefe Carimbo',
+      shortName: 'Chefe Carimbo',
+      ability: 'Aliados a 3 q.: +20% velocidade de ataque e escritório',
+      route: 'Segue subordinados próximos; senão, vai reto'
+    },
+    t: {
+      name: 'Dir. Tachibana',
+      fullName: 'Diretor Tachibana',
+      shortName: 'Tachibana',
+      ability: '50% resist. espinhos, 1,5× obra no Escritório, anima aliados (+10% ATQ)',
+      route: 'Conhece o caminho mais curto direto ao Escritório'
+    }
+  };
+
+  const EQUIPMENT_PT = {
+    spike: {
+      name: 'Piso Espinhos',
+      desc: 'Causa 20 de dano ao pisar (+5 extra contra Demolidor Gonda).'
+    },
+    noise: {
+      name: 'Buzina Alta',
+      desc: 'Acorda o Pisão e causa 5 de dano em área.'
+    },
+    sticky: {
+      name: 'Piso Grudento',
+      desc: 'Causa 5 de dano e reduz velocidade em 40% por 3s (recarga 5s).'
+    },
+    fake_sign: {
+      name: 'Placa Falsa',
+      desc: 'Engana invasores no cruzamento; 8 de dano ao chegar no próximo.'
+    },
+    pitfall: {
+      name: 'Alçapão',
+      desc: 'Causa 15 de dano e prende o invasor por 2s. Uso único.'
+    },
+    haunted_tv: {
+      name: 'TV Assombrada',
+      desc: 'Empurra invasores a até 2 q. e causa 10 de dano (recarga 12s).'
+    },
+    lunchbox: {
+      name: 'Marmita Caseira',
+      desc: 'Cabe também em quartos vazios. Cura 20 HP de um morador (≤50% HP) a 3 q. (2 usos, 10s CD; 30 HP com Brilhinho).'
+    }
+  };
+
+  const STAGES_PT = [
+    { name: 'Primeiro Aviso de Despejo', warning: 'O Bocão cochila após 3 mordidas! Vigie o corredor enquanto ele descansa.' },
+    { name: 'Caos na Integração', warning: 'Yoshida entra em grupos de 3! Posicione bem os moradores.' },
+    { name: 'A Chegada do Veterano', warning: 'Chega o Veterano Gen! Ele enxerga armadilhas perigosas e desvia.' },
+    { name: 'Medição no Subsolo', warning: 'Chega o Hakari! Ele acelera e guia os colegas por perto.' },
+    { name: 'Cadê o Atalho?', warning: 'Cuidado com a velocidade extra e os desvios de armadilha.' },
+    { name: 'Decisão em Campo', warning: 'Vem aí uma equipe mista com várias especialidades.' },
+    { name: 'Demolição: Gonda', warning: 'Chega o Demolidor Gonda! Rival parrudo que quebra equipamentos.' },
+    { name: 'Como Vai a Obra?', warning: 'Quem desvia e quem quebra armadilhas atacam juntos!' },
+    { name: 'Parede É Só Enfeite', warning: 'O resistente Gonda avança acelerado pelo Hakari!' },
+    { name: 'Vistoria do Chefe Carimbo', warning: 'Chega o Chefe Carimbo! Aumenta ataque e obra no Escritório.' },
+    { name: 'Pra Hoje Sem Falta!', warning: 'Um esquadrão cheio de bônus de apoio acumulados!' },
+    { name: 'Hora Extra Obrigatória!', warning: 'Várias ondas avançam uma atrás da outra!' },
+    { name: 'Último Aviso de Despejo', warning: 'Fique de olho nos bônus acumulados e nos desvios.' },
+    { name: 'Auditoria do Tachibana', warning: 'Alerta de chefe! Dir. Tachibana resiste a espinhos e anima o time.' },
+    { name: 'Não Vamos Sair!', warning: 'Batalha final! Todos os 6 tipos de agentes atacam em 3–4 ondas!' }
+  ];
+
+  const STORY_CHAPTERS_PT = [
+    {
+      title: 'Não Vamos Sair!',
+      lines: [
+        'Yoshida: "Oiii! Vim pedir com jeitinho pra vocês desocuparem o imóvel!"',
+        'Síndico: "Ora, que pena. A gente não vai se mudar não, viu?"',
+        'Yoshida: "Quê?! Mas a empresa mandou eu voltar só com o carimbo!"',
+        'Bocão: "...Que barulheira. Não atrapalha minha soneca."'
+      ],
+      note: 'A primeira equipe de despejo chegou! Proteja a Pensão Wakeari!'
+    },
+    {
+      title: 'Pisão, o Dorminhoco',
+      lines: [
+        'Yoshida: "Dessa vez vocês vão desocupar, pode apostar!"',
+        'Síndico: "Ora, já veio visitar de novo?"',
+        'Pisão: "...Tum... tum..."',
+        'Bocão: "Ei, não acorda esse cara. Dá trabalho demais."'
+      ],
+      note: 'Pisão entrou pro time! Só cuidado quando ele acordar...'
+    },
+    {
+      title: 'Instinto de Veterano',
+      lines: [
+        'Gen: "Só com novato não sai do lugar. Eu mesmo vou."',
+        'Yoshida: "Boa, Seu Gen! O senhor manja até de armadilhas, né?!"',
+        'Gen: "Esses truques velhos não colam comigo."',
+        'Síndico: "Ora, então vamos colocar umas armadilhas novas também."'
+      ]
+    },
+    {
+      title: 'Cadê o Atalho?',
+      lines: [
+        'Yoshida: "Agora sim vou pelo caminho mais curto!"',
+        'Síndico: "Olha, acho que aquele corredor ali é mais perto, viu?"',
+        'Yoshida: "Sério?! Muito obrigado!"',
+        'Gen: "Ei! Para de ouvir conselho do inimigo!"'
+      ]
+    },
+    {
+      title: 'Fama no Subsolo',
+      lines: [
+        'Yoshida: "Essa pensão tem alguma coisa muito estranha!"',
+        'Gen: "Os moradores são estranhos e a planta não faz sentido nenhum."',
+        'Síndico: "Ah, que elogio gentil, muito obrigado!"',
+        'Gen: "Não foi um elogio!"'
+      ]
+    },
+    {
+      title: 'Brilhinho, a Consertadora',
+      lines: [
+        'Brilhinho: "Aaaah! Quem foi que quebrou nossos equipamentos?!"',
+        'Síndico: "Parece que foi o pessoal do despejo."',
+        'Brilhinho: "Imperdoável! Vou consertar e deixar tudo brilhando!"',
+        'Gen: "...Ela conserta? Agora o negócio complicou."'
+      ]
+    },
+    {
+      title: 'Chega o Demolidor',
+      lines: [
+        'Gonda: "Sai da frente! Parede, armadilha — vou quebrar tudo!"',
+        'Brilhinho: "E eu conserto tudo logo atrás de você!"',
+        'Gonda: "Então eu quebro de novo!"',
+        'Síndico: "Calma, pessoal, não precisam virar melhores amigos."'
+      ]
+    },
+    {
+      title: 'Despejo na Marra?',
+      lines: [
+        'Gonda: "Tem traquitana chata demais nesse lugar!"',
+        'Bocão: "Chato aqui é você, cara..."',
+        'Tremelica: "S-Socorro! Eles voltaram de novooo!!"',
+        'Pisão: "...Quem foi que me acordou?"'
+      ]
+    },
+    {
+      title: 'O Quarto Chique da Metidinha',
+      lines: [
+        'Metidinha: "E aí? Meu quarto não é um luxo?!"',
+        'Yoshida: "Uau... deu até vontade de dar uma espiadinha!"',
+        'Síndico: "Ora, e o seu serviço de despejo?"',
+        'Metidinha: "Esquece o serviço e vem admirar minha decoração!"'
+      ]
+    },
+    {
+      title: 'A Vez do Chefe Carimbo',
+      lines: [
+        'Chefe Carimbo: "Quantas vezes vocês ainda pretendem falhar?!"',
+        'Yoshida: "D-Desculpa, chefe!"',
+        'Chefe Carimbo: "Dessa vez EU vou conseguir esse carimbo de despejo!"',
+        'Síndico: "Olha, aqui a gente prefere uma marmita caprichada do que carimbo."'
+      ]
+    },
+    {
+      title: 'Orgulho da Firma',
+      lines: [
+        'Chefe Carimbo: "Se o Diretor Tachibana souber disso, estamos perdidos..."',
+        'Gen: "Dizem por aí que ele já ficou sabendo."',
+        'Yoshida: "Quê?! O Diretor?!"',
+        'Síndico: "Nossa, parece que vem uma visita bem importante."'
+      ]
+    },
+    {
+      title: 'Perdidão, o Distraído',
+      lines: [
+        'Perdidão: "Ué... onde é que eu tô mesmo...?"',
+        'Síndico: "Perdidão, querido, o seu quarto é logo ali."',
+        'Yoshida: "Socorro! Agora nem eu sei mais onde tô!"',
+        'Perdidão: "Então bora se perder juntos~"'
+      ]
+    },
+    {
+      title: 'Último Aviso de Despejo',
+      lines: [
+        'Chefe Carimbo: "Este é o aviso final!"',
+        'Síndico: "Nossa, já é qual aviso ‘final’ mesmo?"',
+        'Chefe Carimbo: "Na próxima, o Diretor Tachibana vem pessoalmente!"',
+        'Bocão: "...Se é chefão, será que pelo menos anda sem fazer barulho?"'
+      ]
+    },
+    {
+      title: 'Diretor Tachibana em Cena!',
+      lines: [
+        'Diretor Tachibana: "Vocês nos deram bastante trabalho, pelo visto."',
+        'Síndico: "Ora, Diretor! Aceita um cafezinho ou um chá?"',
+        'Diretor Tachibana: "Dispenso. Hoje vocês vão entregar este prédio sem falta."',
+        'Síndico: "Nesse caso, que tal conversar primeiro com os moradores?"'
+      ]
+    },
+    {
+      title: 'O Último Dia da Wakeari',
+      lines: [
+        'Diretor Tachibana: "Agora é pra valer. Equipe toda, avançar!"',
+        'Yoshida: "Diretor! Eu já tô morrendo de medo dessa pensão!"',
+        'Pisão: "...Que bando barulhento."',
+        'Síndico: "Pessoal, hoje vamos dar só mais um gás, combinado?"'
+      ],
+      note: 'Aqui no subsolo existe um lar que vale a pena proteger.'
+    }
+  ];
+
+  const STORY_ENDING_PT = {
+    title: 'Não Saímos Daqui!',
+    lines: [
+      'Yoshida: "Diretor... por favor, já podemos ir pra casa...?"',
+      'Diretor Tachibana: "...Muito bem. O plano de despejo está cancelado."',
+      'Síndico: "Ora, que ótima notícia!"',
+      'Bocão: "...Finalmente paz pra tirar minha soneca."',
+      'Tremelica: "Conseguimoooos!!"',
+      'Pisão: "SILÊNCIO!!!"',
+      'E assim a paz voltou à Pensão Wakeari.',
+      'Moradores um tanto excêntricos e um síndico bem peculiar.',
+      'A vida no subsolo continua animada como sempre.',
+      '“Não Vamos Sair!” — FIM',
+      '© 2026 Tovrinea Studio'
+    ]
+  };
+
+  const UNIT_ACT_PT = {
+    '待機': 'Em espera',
+    '待機中': 'Em espera',
+    '睡眠': 'Dormindo',
+    '睡眠 Zzz': 'Dormindo Zzz',
+    '満腹で睡眠 Zzz': 'Soneca cheio Zzz',
+    '起床準備': 'Acordando',
+    '起床準備…': 'Acordando...',
+    'かみつき！': 'Mordida!',
+    '追跡': 'Perseguindo',
+    '追跡中': 'Perseguindo',
+    '帰宅・巡回': 'Voltando / Ronda',
+    '帰宅中': 'Voltando pra casa',
+    '警報発動': 'Alarme!',
+    '再発動待ち': 'Em recarga',
+    '逃走中': 'Fugindo',
+    '警報待機中': 'De vigia',
+    '巡回中': 'Patrulhando',
+    '巡回待機': 'Pausa ronda',
+    '設備強化中': 'Reforçando',
+    '設備強化へ移動中': 'Indo reforçar',
+    '設備を強化中': 'Reforçando...',
+    '修理対象へ移動中': 'Indo consertar',
+    '修理中': 'Consertando...',
+    '修理完了': 'Consertado!',
+    'ドスン！範囲攻撃': 'PISÃO! Área',
+    '敵を威嚇中': 'Intimidando',
+    '敵に接近中': 'Aproximando',
+    '音の方向へ移動中': 'Indo ao barulho',
+    '周囲を警戒': 'Em alerta',
+    '見栄状態': 'Se exibindo!',
+    '見栄状態・追跡中': 'Se exibindo / Caça',
+    '通常攻撃': 'Atacando',
+    '通常': 'Em espera',
+    '敵を誘導中': 'Atraindo',
+    '誘導成功': 'Atraído!',
+    '胞子発動': 'Esporos!'
+  };
+
+  const WAKE_REASON_PT = {
+    '戦闘': 'Combate',
+    '騒音装置': 'Buzina',
+    '警報': 'Alarme',
+    '近くの業者': 'Invasor perto',
+    '物音': 'Barulho'
+  };
+
   const MOGURU_EVENTS = {
     cant_dig: {
       ja: 'ここは掘れないみたいです……',
       en: 'Looks like we can’t dig here...',
-      es: 'Parece que aquí no se puede cavar...'
+      es: 'Parece que aquí no se puede cavar...',
+      pt: 'Parece que não dá pra cavar aqui...'
     },
     room_created: {
       ja: 'これで新しい部屋ができました！',
       en: 'Hooray, a brand-new room!',
-      es: '¡Genial, una habitación nueva!'
+      es: '¡Genial, una habitación nueva!',
+      pt: 'Oba, um quarto novinho!'
     },
     resident_moved_in: {
       ja: 'どうぞ、よろしくお願いします！',
       en: 'Welcome to Wakeari Manor!',
-      es: '¡Bienvenido a la Pensión Wakeari!'
+      es: '¡Bienvenido a la Pensión Wakeari!',
+      pt: 'Bem-vindo à Pensão Wakeari!'
     },
     pak_nap: {
       ja: 'えっ、こんなときに寝るんですか！？',
       en: 'Wait—you’re napping NOW?!',
-      es: '¡¿Espera, te duermes AHORA?!'
+      es: '¡¿Espera, te duermes AHORA?!',
+      pt: 'Ué, vai cochilar justo AGORA?!'
     },
     bibi_alarm: {
       ja: 'ひゃっ！ また誰か来たんですか！？',
       en: 'Eek! More visitors already?!',
-      es: '¡Ay! ¡¿Ya llegaron más visitas?!'
+      es: '¡Ay! ¡¿Ya llegaron más visitas?!',
+      pt: 'Ai! Já chegou mais visita?!'
     },
     dos_wake: {
       ja: 'お、起きたー！！',
       en: 'H-He’s awake!!',
-      es: '¡¡S-se despertó!!'
+      es: '¡¡S-se despertó!!',
+      pt: 'E-Ele acordou!!'
     },
     no_funds: {
       ja: 'あれっ、お金が足りない……',
       en: 'Uh-oh, we’re short on Funds...',
-      es: 'Uy, nos faltan Fondos...'
+      es: 'Uy, nos faltan Fondos...',
+      pt: 'Opa, faltou Caixa...'
     },
     dig_ok: {
       ja: 'よいしょ、よいしょ！',
       en: 'Heave-ho, dig away!',
-      es: '¡Ánimo, a cavar!'
+      es: '¡Ánimo, a cavar!',
+      pt: 'Força, bora cavar!'
     },
     wave_start: {
       ja: 'みんな、立ち退き業者が来ましたー！',
       en: 'Everyone, the eviction crew is here!',
-      es: '¡Chicos, llegó la cuadrilla de desalojo!'
+      es: '¡Chicos, llegó la cuadrilla de desalojo!',
+      pt: 'Pessoal, a equipe de despejo chegou!'
     },
     win: {
       ja: 'やった！ 今日も守れました！',
       en: 'We did it! Safe for another day!',
-      es: '¡Lo logramos! ¡A salvo otro día!'
+      es: '¡Lo logramos! ¡A salvo otro día!',
+      pt: 'Conseguimos! Salvos por hoje!'
     },
     lose: {
       ja: 'そ、そんなぁ……',
       en: 'N-No way...!',
-      es: '¡N-no puede ser...!'
+      es: '¡N-no puede ser...!',
+      pt: 'N-Não pode ser...!'
     },
     base: {
       ja: '今日から僕が大家さん……大丈夫かなぁ',
       en: 'I’m the landlord starting today... hope I can do this!',
-      es: 'Desde hoy soy el casero... ¡espero poder con esto!'
+      es: 'Desde hoy soy el casero... ¡espero poder con esto!',
+      pt: 'A partir de hoje sou o síndico... tomara que dê certo!'
     }
   };
 
@@ -855,70 +1227,78 @@ window.WakeariI18n = (() => {
     document.title = pick(
       '立ち退きません！ ～地下のわけあり荘～',
       "We Won't Move Out! ~The Quirky Basement Manor~",
-      '¡No Nos Mudamos! ~La Pensión del Sótano~'
+      '¡No Nos Mudamos! ~La Pensión del Sótano~',
+      'Não Vamos Sair! ~Pensão do Porão~'
     );
 
-    const setText = (id, jaText, enText, esText) => {
+    const setText = (id, jaText, enText, esText, ptText) => {
       const el = document.getElementById(id);
-      if (el) el.textContent = pick(jaText, enText, esText);
+      if (el) el.textContent = pick(jaText, enText, esText, ptText);
     };
-    const setAttr = (id, attr, jaVal, enVal, esVal) => {
+    const setAttr = (id, attr, jaVal, enVal, esVal, ptVal) => {
       const el = document.getElementById(id);
-      if (el) el.setAttribute(attr, pick(jaVal, enVal, esVal));
+      if (el) el.setAttribute(attr, pick(jaVal, enVal, esVal, ptVal));
     };
 
-    // Language cycle button in shell dock (ja -> en -> es -> ja)
+    // Language cycle button in shell dock (ja -> en -> es -> pt-BR -> ja)
     const langBtn = document.getElementById('langToggleBtn');
     if (langBtn) {
-      if (currentLang === 'es') {
+      if (currentLang === 'pt-BR') {
         langBtn.innerHTML =
-          '<span class="lang-pill">ES</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span>';
-        langBtn.setAttribute('aria-label', 'Cambiar idioma (Español / 日本語 / English)');
-        langBtn.setAttribute('title', 'Cambiar idioma → 日本語');
+          '<span class="lang-pill">PT-BR</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span>';
+        langBtn.setAttribute('aria-label', 'Trocar idioma (Português / 日本語 / English / Español)');
+        langBtn.setAttribute('title', 'Trocar idioma → 日本語');
+      } else if (currentLang === 'es') {
+        langBtn.innerHTML =
+          '<span class="lang-pill">ES</span><span class="lang-sep">/</span><span class="lang-alt">PT-BR</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span>';
+        langBtn.setAttribute('aria-label', 'Cambiar idioma (Español / PT-BR / 日本語 / English)');
+        langBtn.setAttribute('title', 'Cambiar a Português (PT-BR)');
       } else if (currentLang === 'en') {
         langBtn.innerHTML =
-          '<span class="lang-pill">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span>';
-        langBtn.setAttribute('aria-label', 'Switch language (English / Español / 日本語)');
+          '<span class="lang-pill">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span><span class="lang-sep">/</span><span class="lang-alt">PT-BR</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span>';
+        langBtn.setAttribute('aria-label', 'Switch language (English / Español / PT-BR / 日本語)');
         langBtn.setAttribute('title', 'Switch to Español');
       } else {
         langBtn.innerHTML =
-          '<span class="lang-pill">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span>';
-        langBtn.setAttribute('aria-label', '言語切り替え (日本語 / English / Español)');
+          '<span class="lang-pill">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span><span class="lang-sep">/</span><span class="lang-alt">PT-BR</span>';
+        langBtn.setAttribute('aria-label', '言語切り替え (日本語 / English / Español / PT-BR)');
         langBtn.setAttribute('title', 'Switch to English (英語)');
       }
     }
 
-    setText('fsRecommendNote', '▲ 全画面プレイがおすすめ！', '▲ Fullscreen recommended!', '▲ ¡Mejor en pantalla completa!');
+    setText('fsRecommendNote', '▲ 全画面プレイがおすすめ！', '▲ Fullscreen recommended!', '▲ ¡Mejor en pantalla completa!', '▲ Melhor em tela cheia!');
     const installSpan = document.querySelector('#installBtn span');
-    if (installSpan) installSpan.textContent = pick('アプリとしてインストール', 'Install App', 'Instalar App');
-    setAttr('installBtn', 'aria-label', 'アプリとしてインストール', 'Install App', 'Instalar App');
+    if (installSpan) installSpan.textContent = pick('アプリとしてインストール', 'Install App', 'Instalar App', 'Instalar App');
+    setAttr('installBtn', 'aria-label', 'アプリとしてインストール', 'Install App', 'Instalar App', 'Instalar App');
 
     const saveSpan = document.querySelector('#saveTransferBtn span');
-    if (saveSpan) saveSpan.textContent = pick('💾 セーブ引き継ぎ', '💾 Save Backup', '💾 Respaldo');
-    setAttr('saveTransferBtn', 'aria-label', 'セーブデータの書き出し・復元', 'Export / Restore Save Data', 'Exportar / Restaurar partida');
+    if (saveSpan) saveSpan.textContent = pick('💾 セーブ引き継ぎ', '💾 Save Backup', '💾 Respaldo', '💾 Backup');
+    setAttr('saveTransferBtn', 'aria-label', 'セーブデータの書き出し・復元', 'Export / Restore Save Data', 'Exportar / Restaurar partida', 'Exportar / Restaurar save');
 
     const updText = document.querySelector('#pwaUpdateBanner .pwa-update-text');
-    if (updText) updText.textContent = pick('✨ 新しいバージョンが準備できました', '✨ A new version is ready', '✨ Hay una nueva versión lista');
-    setText('pwaUpdateApplyBtn', '今すぐ更新', 'Update Now', 'Actualizar');
-    setText('pwaUpdateLaterBtn', 'あとで', 'Later', 'Luego');
+    if (updText) updText.textContent = pick('✨ 新しいバージョンが準備できました', '✨ A new version is ready', '✨ Hay una nueva versión lista', '✨ Nova versão disponível');
+    setText('pwaUpdateApplyBtn', '今すぐ更新', 'Update Now', 'Actualizar', 'Atualizar');
+    setText('pwaUpdateLaterBtn', 'あとで', 'Later', 'Luego', 'Depois');
 
     const offSpan = document.querySelector('#offlineBadge span:last-child');
     if (offSpan) {
       offSpan.textContent = pick(
         'オフラインモード（保存済みデータでプレイ中）',
         'Offline Mode (Playing cached build)',
-        'Modo sin conexión (versión guardada)'
+        'Modo sin conexión (versión guardada)',
+        'Modo offline (jogando versão salva)'
       );
     }
 
-    setText('rotateDismissBtn', 'このまま続ける', 'Continue Anyway', 'Seguir así');
+    setText('rotateDismissBtn', 'このまま続ける', 'Continue Anyway', 'Seguir así', 'Continuar assim');
 
     // Fullscreen iOS Help Modal
     setText(
       'fsHelpTitle',
       'iPhone / iPad で全画面表示にする方法',
       'How to Play Fullscreen on iPhone / iPad',
-      'Pantalla completa en iPhone / iPad'
+      'Pantalla completa en iPhone / iPad',
+      'Tela cheia no iPhone / iPad'
     );
     const fsHelpCard = document.querySelector('#fullscreenHelpModal .fs-help-card');
     if (fsHelpCard) {
@@ -927,7 +1307,8 @@ window.WakeariI18n = (() => {
         p.textContent = pick(
           'お使いのブラウザーは全画面APIに未対応のため、ホーム画面に追加して起動するとアドレスバーなしで全画面のように遊べます。',
           'Your browser does not support the Fullscreen API. Add this game to your Home Screen to launch it without browser bars.',
-          'Tu navegador no admite pantalla completa directa. Añade el juego a la pantalla de inicio para abrirlo sin barras.'
+          'Tu navegador no admite pantalla completa directa. Añade el juego a la pantalla de inicio para abrirlo sin barras.',
+          'Seu navegador não suporta tela cheia direta. Adicione o jogo à Tela de Início para abrir sem barras.'
         );
       }
       const ol = fsHelpCard.querySelector('.fs-help-steps');
@@ -935,19 +1316,21 @@ window.WakeariI18n = (() => {
         ol.innerHTML = pick(
           '<li>画面下部（または上部）の「共有」ボタンをタップ</li><li>「ホーム画面に追加」を選択して追加</li><li>ホーム画面の「わけあり荘」アイコンから起動</li>',
           '<li>Tap the <strong>Share</strong> button in Safari</li><li>Select <strong>Add to Home Screen</strong></li><li>Launch from the <strong>Wakeari Manor</strong> icon on your Home Screen</li>',
-          '<li>Toca el botón <strong>Compartir</strong> en Safari</li><li>Selecciona <strong>Añadir a pantalla de inicio</strong></li><li>Ábrelo desde el ícono <strong>Pensión Wakeari</strong></li>'
+          '<li>Toca el botón <strong>Compartir</strong> en Safari</li><li>Selecciona <strong>Añadir a pantalla de inicio</strong></li><li>Ábrelo desde el ícono <strong>Pensión Wakeari</strong></li>',
+          '<li>Toque no botão <strong>Compartilhar</strong> no Safari</li><li>Selecione <strong>Adicionar à Tela de Início</strong></li><li>Abra pelo ícone <strong>Pensão Wakeari</strong></li>'
         );
       }
     }
-    setText('fullscreenHelpClose', '通常表示のまま遊ぶ', 'Play in Normal View', 'Jugar en vista normal');
-    setText('installHelpClose', 'とじる', 'Close', 'Cerrar');
+    setText('fullscreenHelpClose', '通常表示のまま遊ぶ', 'Play in Normal View', 'Jugar en vista normal', 'Jogar no modo normal');
+    setText('installHelpClose', 'とじる', 'Close', 'Cerrar', 'Fechar');
 
     // Save Transfer Modal
     setText(
       'saveModalTitle',
       '💾 セーブデータの引き継ぎ・バックアップ',
       '💾 Save Data Backup & Transfer',
-      '💾 Respaldo y Transferencia'
+      '💾 Respaldo y Transferencia',
+      '💾 Backup e Transferência'
     );
     const saveCard = document.querySelector('#saveTransferModal .save-card');
     if (saveCard) {
@@ -956,28 +1339,30 @@ window.WakeariI18n = (() => {
         p.textContent = pick(
           '進行状況・物語の解放記録・音量設定などをまとめて書き出し／復元できます。iPhone等でブラウザー版からホーム画面アプリ版へデータを移す際にもご利用ください。',
           'Export or restore your progress, unlocked chapters, audio settings, and language preference. Great for moving saves between browser and Home Screen app.',
-          'Exporta o restaura tu progreso, capítulos, audio e idioma. Ideal para mover tu partida entre navegador y app instalada.'
+          'Exporta o restaura tu progreso, capítulos, audio e idioma. Ideal para mover tu partida entre navegador y app instalada.',
+          'Exporte ou restaure seu progresso, capítulos, áudio e idioma. Ótimo para mover o save entre o navegador e o app instalado.'
         );
       }
       const h3s = saveCard.querySelectorAll('h3');
-      if (h3s[0]) h3s[0].textContent = pick('1. 現在のセーブデータを書き出す', '1. Export Current Save Data', '1. Exportar partida actual');
-      if (h3s[1]) h3s[1].textContent = pick('2. バックアップから復元する', '2. Restore from Backup', '2. Restaurar desde respaldo');
+      if (h3s[0]) h3s[0].textContent = pick('1. 現在のセーブデータを書き出す', '1. Export Current Save Data', '1. Exportar partida actual', '1. Exportar save atual');
+      if (h3s[1]) h3s[1].textContent = pick('2. バックアップから復元する', '2. Restore from Backup', '2. Restaurar desde respaldo', '2. Restaurar de um backup');
     }
-    setText('saveCopyBtn', 'コピーする', 'Copy', 'Copiar');
-    setText('saveDownloadBtn', 'ファイル保存 (.json)', 'Download (.json)', 'Descargar (.json)');
+    setText('saveCopyBtn', 'コピーする', 'Copy', 'Copiar', 'Copiar');
+    setText('saveDownloadBtn', 'ファイル保存 (.json)', 'Download (.json)', 'Descargar (.json)', 'Baixar (.json)');
     setAttr(
       'saveImportArea',
       'placeholder',
       'ここにバックアップデータ（JSON）を貼り付けるか、下のボタンからファイルを選択してください',
       'Paste your backup JSON here, or choose a file below',
-      'Pega aquí tu respaldo JSON o elige un archivo abajo'
+      'Pega aquí tu respaldo JSON o elige un archivo abajo',
+      'Cole aqui seu backup JSON ou escolha um arquivo abaixo'
     );
     const fileLabel = document.querySelector('#saveTransferModal .save-file-label');
     if (fileLabel && fileLabel.firstChild && fileLabel.firstChild.nodeType === 3) {
-      fileLabel.firstChild.nodeValue = pick('JSONファイルを選択\n          ', 'Choose JSON File\n          ', 'Elegir archivo JSON\n          ');
+      fileLabel.firstChild.nodeValue = pick('JSONファイルを選択\n          ', 'Choose JSON File\n          ', 'Elegir archivo JSON\n          ', 'Escolher arquivo JSON\n          ');
     }
-    setText('saveImportBtn', 'セーブデータを復元', 'Restore Save', 'Restaurar partida');
-    setText('saveModalClose', 'とじる', 'Close', 'Cerrar');
+    setText('saveImportBtn', 'セーブデータを復元', 'Restore Save', 'Restaurar partida', 'Restaurar save');
+    setText('saveModalClose', 'とじる', 'Close', 'Cerrar', 'Fechar');
   }
 
   applyHtmlLang(currentLang);
@@ -988,6 +1373,7 @@ window.WakeariI18n = (() => {
     getLang: () => currentLang,
     isEn,
     isEs,
+    isPt,
     setLang,
     toggleLang,
     onChange,
@@ -1009,6 +1395,14 @@ window.WakeariI18n = (() => {
     STORY_ENDING_ES,
     UNIT_ACT_ES,
     WAKE_REASON_ES,
+    RESIDENTS_PT,
+    ENEMIES_PT,
+    EQUIPMENT_PT,
+    STAGES_PT,
+    STORY_CHAPTERS_PT,
+    STORY_ENDING_PT,
+    UNIT_ACT_PT,
+    WAKE_REASON_PT,
     MOGURU_EVENTS
   };
 })();

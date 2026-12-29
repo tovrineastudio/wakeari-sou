@@ -10,7 +10,7 @@
     'wakeari-stage1-coach-v1',
     'wakeari-lang-v1'
   ];
-  const t = (ja, en, es) => (window.WakeariI18n ? window.WakeariI18n.pick(ja, en, es) : ja);
+  const t = (ja, en, es, pt) => (window.WakeariI18n ? window.WakeariI18n.pick(ja, en, es, pt) : ja);
 
   const root = document.documentElement;
   const frame = document.getElementById('game-frame');
@@ -102,40 +102,46 @@
   function openInstallGuide() {
     if (!installHelpModal || !installHelpTitle || !installHelpIntro || !installHelpSteps) return;
     if (isIosDevice()) {
-      installHelpTitle.textContent = t('iPhone / iPad でアプリとして追加', 'Install on iPhone / iPad', 'Instalar en iPhone / iPad');
+      installHelpTitle.textContent = t('iPhone / iPad でアプリとして追加', 'Install on iPhone / iPad', 'Instalar en iPhone / iPad', 'Instalar no iPhone / iPad');
       installHelpIntro.textContent = t(
         'Safariの「ホーム画面に追加」からインストールすると、アドレスバーなしの横画面アプリとして起動できます。',
         'Add this game from Safari to your Home Screen to launch it as a full-screen landscape app.',
-        'Añade este juego a tu pantalla de inicio desde Safari para abrirlo en pantalla completa horizontal.'
+        'Añade este juego a tu pantalla de inicio desde Safari para abrirlo en pantalla completa horizontal.',
+        'Adicione o jogo à Tela de Início pelo Safari para abrir em tela cheia na horizontal.'
       );
       installHelpSteps.innerHTML = t(
         '<li>Safariの画面下部（または上部）の「共有」ボタンをタップ</li><li>メニューから「ホーム画面に追加」を選択</li><li>ホーム画面の「わけあり荘」アイコンから起動</li>',
         '<li>Tap the <strong>Share</strong> button in Safari</li><li>Select <strong>Add to Home Screen</strong></li><li>Launch from the <strong>Wakeari Manor</strong> icon on your Home Screen</li>',
-        '<li>Toca el botón <strong>Compartir</strong> en Safari</li><li>Selecciona <strong>Añadir a pantalla de inicio</strong></li><li>Ábrelo desde el ícono <strong>Pensión Wakeari</strong></li>'
+        '<li>Toca el botón <strong>Compartir</strong> en Safari</li><li>Selecciona <strong>Añadir a pantalla de inicio</strong></li><li>Ábrelo desde el ícono <strong>Pensión Wakeari</strong></li>',
+        '<li>Toque no botão <strong>Compartilhar</strong> no Safari</li><li>Selecione <strong>Adicionar à Tela de Início</strong></li><li>Abra pelo ícone <strong>Pensão Wakeari</strong></li>'
       );
     } else if (isAndroidDevice()) {
-      installHelpTitle.textContent = t('Android でアプリとしてインストール', 'Install on Android', 'Instalar en Android');
+      installHelpTitle.textContent = t('Android でアプリとしてインストール', 'Install on Android', 'Instalar en Android', 'Instalar no Android');
       installHelpIntro.textContent = t(
         'ブラウザーのメニューからホーム画面に追加すると、アプリとして全画面・横画面で快適に遊べます。',
         'Add this game from your browser menu to play comfortably as a full-screen landscape app.',
-        'Añade este juego desde el menú del navegador para jugar en pantalla completa horizontal.'
+        'Añade este juego desde el menú del navegador para jugar en pantalla completa horizontal.',
+        'Adicione pelo menu do navegador para jogar em tela cheia na horizontal como app.'
       );
       installHelpSteps.innerHTML = t(
         '<li>Chromeなどの右上メニュー（⋮）をタップ</li><li>「アプリをインストール」または「ホーム画面に追加」を選択</li><li>ホーム画面の「わけあり荘」アイコンから起動</li>',
         '<li>Tap the top-right browser menu (⋮) in Chrome</li><li>Select <strong>Install app</strong> or <strong>Add to Home screen</strong></li><li>Launch from the <strong>Wakeari Manor</strong> icon on your Home Screen</li>',
-        '<li>Toca el menú superior derecho (⋮) en Chrome</li><li>Elige <strong>Instalar app</strong> o <strong>Añadir a pantalla de inicio</strong></li><li>Ábrelo desde el ícono <strong>Pensión Wakeari</strong></li>'
+        '<li>Toca el menú superior derecho (⋮) en Chrome</li><li>Elige <strong>Instalar app</strong> o <strong>Añadir a pantalla de inicio</strong></li><li>Ábrelo desde el ícono <strong>Pensión Wakeari</strong></li>',
+        '<li>Toque no menu superior direito (⋮) no Chrome</li><li>Escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong></li><li>Abra pelo ícone <strong>Pensão Wakeari</strong></li>'
       );
     } else {
-      installHelpTitle.textContent = t('アプリとしてインストールする方法', 'How to Install as an App', 'Cómo instalar como App');
+      installHelpTitle.textContent = t('アプリとしてインストールする方法', 'How to Install as an App', 'Cómo instalar como App', 'Como instalar como App');
       installHelpIntro.textContent = t(
         '対応ブラウザー（Chrome / Edge など）では、アドレスバーのアイコンやメニューからアプリとして追加できます。通常のブラウザーのままでも全機能プレイ可能です。',
         'In supported browsers (Chrome, Edge, etc.), you can install from the address bar icon or browser menu. All features also work directly in the browser.',
-        'En navegadores compatibles (Chrome, Edge, etc.), puedes instalarlo desde la barra de direcciones o el menú. También puedes jugar completo desde el navegador.'
+        'En navegadores compatibles (Chrome, Edge, etc.), puedes instalarlo desde la barra de direcciones o el menú. También puedes jugar completo desde el navegador.',
+        'Em navegadores compatíveis (Chrome, Edge, etc.), você pode instalar pela barra de endereços ou pelo menu. Também funciona completo direto no navegador.'
       );
       installHelpSteps.innerHTML = t(
         '<li>Chrome / Edge のアドレスバー右端にあるインストールアイコンをクリック</li><li>またはブラウザーメニューから「アプリをインストール」「ホーム画面に追加」を選択</li><li>非対応ブラウザーでも通常どおりそのまま遊べます</li>',
         '<li>Click the install icon on the right side of the Chrome / Edge address bar</li><li>Or choose <strong>Install app</strong> from the browser menu</li><li>You can also keep playing directly in any browser</li>',
-        '<li>Haz clic en el ícono de instalar en la barra de Chrome / Edge</li><li>O elige <strong>Instalar app</strong> en el menú del navegador</li><li>También puedes seguir jugando en cualquier navegador</li>'
+        '<li>Haz clic en el ícono de instalar en la barra de Chrome / Edge</li><li>O elige <strong>Instalar app</strong> en el menú del navegador</li><li>También puedes seguir jugando en cualquier navegador</li>',
+        '<li>Clique no ícone de instalar na barra do Chrome / Edge</li><li>Ou escolha <strong>Instalar app</strong> no menu do navegador</li><li>Você também pode continuar jogando em qualquer navegador</li>'
       );
     }
     installHelpModal.hidden = false;
@@ -160,7 +166,7 @@
         await promptEvent.prompt();
         const choice = await promptEvent.userChoice;
         if (choice && choice.outcome === 'accepted') {
-          showToast(t('アプリをインストールしています…', 'Installing app...', 'Instalando app...'));
+          showToast(t('アプリをインストールしています…', 'Installing app...', 'Instalando app...', 'Instalando app...'));
         }
       } catch {
         openInstallGuide();
@@ -180,7 +186,7 @@
     deferredPrompt = null;
     root.dataset.pwa = 'true';
     if (installBtn) installBtn.hidden = true;
-    showToast(t('ホーム画面に「わけあり荘」を追加しました！', 'Added Wakeari Manor to your Home Screen!', '¡Pensión Wakeari añadida a tu pantalla de inicio!'));
+    showToast(t('ホーム画面に「わけあり荘」を追加しました！', 'Added Wakeari Manor to your Home Screen!', '¡Pensión Wakeari añadida a tu pantalla de inicio!', 'Pensão Wakeari adicionada à Tela de Início!'));
   });
 
   if (installBtn) {
@@ -250,7 +256,7 @@
     flushGameAutosave();
     if (updateApplyBtn) {
       updateApplyBtn.disabled = true;
-      updateApplyBtn.textContent = t('更新を適用中…', 'Updating...', 'Actualizando...');
+      updateApplyBtn.textContent = t('更新を適用中…', 'Updating...', 'Actualizando...', 'Atualizando...');
     }
     reloadingForUpdate = true;
     window.setTimeout(() => {
@@ -404,7 +410,7 @@
           if (!sessionStorage.getItem(key)) {
             sessionStorage.setItem(key, '1');
             if (currentScreen() === 'title') {
-              showToast(t('オフラインプレイの準備ができました。', 'Ready for offline play!', '¡Listo para jugar sin conexión!'));
+              showToast(t('オフラインプレイの準備ができました。', 'Ready for offline play!', '¡Listo para jugar sin conexión!', 'Pronto para jogar offline!'));
             }
           }
         } catch {
@@ -495,31 +501,31 @@
   }
 
   function validateBackupObject(parsed) {
-    if (!parsed || typeof parsed !== 'object') return t('バックアップ形式が正しくありません。', 'Invalid backup format.', 'Formato de respaldo no válido.');
+    if (!parsed || typeof parsed !== 'object') return t('バックアップ形式が正しくありません。', 'Invalid backup format.', 'Formato de respaldo no válido.', 'Formato de backup inválido.');
     if (parsed.appId !== APP_ID || parsed.formatVersion !== 1 || !parsed.data || typeof parsed.data !== 'object') {
-      return t('「わけあり荘」のセーブデータ形式ではありません。', 'This is not a valid Wakeari Manor save file.', 'No es un archivo de guardado de Pensión Wakeari.');
+      return t('「わけあり荘」のセーブデータ形式ではありません。', 'This is not a valid Wakeari Manor save file.', 'No es un archivo de guardado de Pensión Wakeari.', 'Este não é um arquivo de save da Pensão Wakeari.');
     }
     const keys = Object.keys(parsed.data).filter((k) => SAVE_KEYS.includes(k));
     if (keys.length === 0) {
-      return t('復元できるセーブデータが含まれていません。', 'No restorable save data found in this backup.', 'No se encontraron datos restaurables en este respaldo.');
+      return t('復元できるセーブデータが含まれていません。', 'No restorable save data found in this backup.', 'No se encontraron datos restaurables en este respaldo.', 'Nenhum dado restaurável encontrado neste backup.');
     }
     // Validate autosave payload if present so corrupted data never overwrites a working save
     if (typeof parsed.data['wakeari-game-autosave-v1'] === 'string') {
       try {
         const inner = JSON.parse(parsed.data['wakeari-game-autosave-v1']);
         if (!inner || inner.version !== 1 || !inner.state || !Array.isArray(inner.state.tiles) || inner.state.tiles.length !== 240) {
-          return t('ゲーム進行データの内容が破損しているため復元を中止しました。', 'Game progress data appears corrupted. Restore canceled.', 'Los datos de partida están dañados. Restauración cancelada.');
+          return t('ゲーム進行データの内容が破損しているため復元を中止しました。', 'Game progress data appears corrupted. Restore canceled.', 'Los datos de partida están dañados. Restauración cancelada.', 'Os dados do jogo parecem corrompidos. Restauração cancelada.');
         }
       } catch {
-        return t('ゲーム進行データのJSON解析に失敗しました。', 'Failed to parse game progress JSON.', 'Error al leer el JSON del progreso.');
+        return t('ゲーム進行データのJSON解析に失敗しました。', 'Failed to parse game progress JSON.', 'Error al leer el JSON del progreso.', 'Erro ao ler o JSON do progresso.');
       }
     }
     if (typeof parsed.data['wakeari-story-unlocked-v1'] === 'string') {
       try {
         const st = JSON.parse(parsed.data['wakeari-story-unlocked-v1']);
-        if (!st || typeof st !== 'object') return t('物語解放データの形式が不正です。', 'Invalid story unlock data.', 'Datos de capítulos desbloqueados no válidos.');
+        if (!st || typeof st !== 'object') return t('物語解放データの形式が不正です。', 'Invalid story unlock data.', 'Datos de capítulos desbloqueados no válidos.', 'Dados de capítulos desbloqueados inválidos.');
       } catch {
-        return t('物語解放データの解析に失敗しました。', 'Failed to parse story unlock data.', 'Error al leer los datos de historia.');
+        return t('物語解放データの解析に失敗しました。', 'Failed to parse story unlock data.', 'Error al leer los datos de historia.', 'Erro ao ler os dados da história.');
       }
     }
     return null;
@@ -555,14 +561,14 @@
   function importSaveText(rawText) {
     const trimmed = (rawText || '').trim();
     if (!trimmed) {
-      setSaveStatus(t('復元したいバックアップデータ（JSON）を貼り付けるかファイルを選択してください。', 'Please paste backup JSON or choose a file to restore.', 'Pega un respaldo JSON o elige un archivo para restaurar.'), true);
+      setSaveStatus(t('復元したいバックアップデータ（JSON）を貼り付けるかファイルを選択してください。', 'Please paste backup JSON or choose a file to restore.', 'Pega un respaldo JSON o elige un archivo para restaurar.', 'Cole um backup JSON ou escolha um arquivo para restaurar.'), true);
       return false;
     }
     let parsed;
     try {
       parsed = JSON.parse(trimmed);
     } catch {
-      setSaveStatus(t('JSONの形式が正しくありません。全文をコピーして貼り付けてください。', 'Invalid JSON format. Please copy and paste the entire backup.', 'JSON no válido. Copia y pega el respaldo completo.'), true);
+      setSaveStatus(t('JSONの形式が正しくありません。全文をコピーして貼り付けてください。', 'Invalid JSON format. Please copy and paste the entire backup.', 'JSON no válido. Copia y pega el respaldo completo.', 'JSON inválido. Copie e cole o backup inteiro.'), true);
       return false;
     }
     const err = validateBackupObject(parsed);
@@ -577,17 +583,17 @@
         }
       }
     } catch {
-      setSaveStatus(t('端末の保存領域への書き込みに失敗しました。空き容量や設定をご確認ください。', 'Failed to write to device storage. Please check available space and browser settings.', 'No se pudo guardar en el dispositivo. Revisa espacio y permisos.'), true);
+      setSaveStatus(t('端末の保存領域への書き込みに失敗しました。空き容量や設定をご確認ください。', 'Failed to write to device storage. Please check available space and browser settings.', 'No se pudo guardar en el dispositivo. Revisa espacio y permisos.', 'Não foi possível salvar no aparelho. Verifique o espaço e as permissões.'), true);
       return false;
     }
 
-    setSaveStatus(t('セーブデータを復元しました！ゲーム画面に反映します…', 'Save data restored! Reloading game...', '¡Partida restaurada! Recargando juego...'), false);
+    setSaveStatus(t('セーブデータを復元しました！ゲーム画面に反映します…', 'Save data restored! Reloading game...', '¡Partida restaurada! Recargando juego...', 'Save restaurado! Recarregando o jogo...'), false);
     window.setTimeout(() => {
       closeSaveModal();
       if (frame && frame.contentWindow) {
         frame.contentWindow.location.reload();
       }
-      showToast(t('セーブデータを復元しました。', 'Save data restored.', 'Partida restaurada.'));
+      showToast(t('セーブデータを復元しました。', 'Save data restored.', 'Partida restaurada.', 'Save restaurado.'));
     }, 500);
     return true;
   }
@@ -613,9 +619,9 @@
           saveExportArea.select();
           document.execCommand('copy');
         }
-        setSaveStatus(t('バックアップデータをクリップボードにコピーしました。', 'Backup copied to clipboard.', 'Respaldo copiado al portapapeles.'), false);
+        setSaveStatus(t('バックアップデータをクリップボードにコピーしました。', 'Backup copied to clipboard.', 'Respaldo copiado al portapapeles.', 'Backup copiado para a área de transferência.'), false);
       } catch {
-        setSaveStatus(t('コピーに失敗しました。テキスト欄を全選択してコピーしてください。', 'Copy failed. Please select all text in the box and copy manually.', 'Error al copiar. Selecciona el texto y cópialo manualmente.'), true);
+        setSaveStatus(t('コピーに失敗しました。テキスト欄を全選択してコピーしてください。', 'Copy failed. Please select all text in the box and copy manually.', 'Error al copiar. Selecciona el texto y cópialo manualmente.', 'Falha ao copiar. Selecione todo o texto e copie manualmente.'), true);
       }
     });
   }
@@ -632,7 +638,7 @@
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setSaveStatus(t('セーブデータファイル（JSON）を保存しました。', 'Saved backup JSON file.', 'Archivo de respaldo JSON guardado.'), false);
+      setSaveStatus(t('セーブデータファイル（JSON）を保存しました。', 'Saved backup JSON file.', 'Archivo de respaldo JSON guardado.', 'Arquivo de backup JSON salvo.'), false);
     });
   }
   if (saveImportFile) {
@@ -642,10 +648,10 @@
       const reader = new FileReader();
       reader.onload = () => {
         if (saveImportArea) saveImportArea.value = String(reader.result || '');
-        setSaveStatus(t('ファイルを読み込みました。「セーブデータを復元」を押して反映してください。', 'File loaded. Click "Restore Save" to apply.', 'Archivo cargado. Pulsa "Restaurar partida" para aplicar.'), false);
+        setSaveStatus(t('ファイルを読み込みました。「セーブデータを復元」を押して反映してください。', 'File loaded. Click "Restore Save" to apply.', 'Archivo cargado. Pulsa "Restaurar partida" para aplicar.', 'Arquivo carregado. Clique em "Restaurar save" para aplicar.'), false);
       };
       reader.onerror = () => {
-        setSaveStatus(t('ファイルの読み込みに失敗しました。', 'Failed to read file.', 'Error al leer el archivo.'), true);
+        setSaveStatus(t('ファイルの読み込みに失敗しました。', 'Failed to read file.', 'Error al leer el archivo.', 'Erro ao ler o arquivo.'), true);
       };
       reader.readAsText(file);
     });
