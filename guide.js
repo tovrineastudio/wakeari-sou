@@ -36,10 +36,11 @@ const WakeariGuide = (() => {
   const isEn = () => getLang() === 'en';
   const isEs = () => getLang() === 'es';
   const isPt = () => getLang() === 'pt-BR';
-  const t = (ja, en, es, pt) =>
+  const isZh = () => getLang() === 'zh-TW';
+  const t = (ja, en, es, pt, zh) =>
     typeof window !== 'undefined' && window.WakeariI18n && window.WakeariI18n.pick
-      ? window.WakeariI18n.pick(ja, en, es, pt)
-      : isPt() && pt != null ? pt : isEs() && es != null ? es : isEn() ? en : ja;
+      ? window.WakeariI18n.pick(ja, en, es, pt, zh)
+      : isZh() && zh != null ? zh : isPt() && pt != null ? pt : isEs() && es != null ? es : isEn() ? en : ja;
 
   const STEPS_JA = [
     {
@@ -781,8 +782,193 @@ const WakeariGuide = (() => {
     }
   ];
 
+  const STEPS_ZH = [
+    {
+      tabLabel: '1. 規則',
+      title: '死守地下怪咖莊！',
+      caption: '在左方入口闖入的拆遷業者將右方管理室作業進度推到 100% 前，把他們全數擊退！',
+      visual: () => `
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor">
+            <span class="gv-walker is-marching"><img src="assets/enemies/enemy_yoshida.png" alt="" onerror="this.textContent='👷'"></span>
+          </div>
+          <div class="gv-tile floor">
+            <img src="assets/traps/trap_spike.png" alt="" onerror="this.textContent='📌'">
+            <span class="gv-pop">-20</span>
+          </div>
+          <div class="gv-tile room"><img src="assets/characters/pakuzo.png" alt="" onerror="this.textContent='🍖'"></div>
+          <div class="gv-tile floor"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+        <div class="gv-meter" aria-hidden="true">
+          <span>管理室作業</span>
+          <span class="gv-meter-bar"><i></i></span>
+          <span>100% 即敗北</span>
+        </div>
+      `,
+      points: [
+        '在從左端<strong>入口（🚪）</strong>闖入的拆遷業者抵達並佔領右端<strong>管理室（📜）</strong>前，將所有人擊退即防衛成功。',
+        '業者抵達管理室開始作業後，畫面上方的「<strong>管理室作業</strong>」進度條會持續上升，達到 <strong>100%</strong> 就算失敗。',
+        '每一話都由「<strong>建造階段（挖掘・配置）</strong>」與「<strong>進攻階段（自動戰鬥）</strong>」兩部分構成（共 15 話）。'
+      ],
+      tip: '一開始會有 150 管理費！擊退業者或防衛成功都能賺取更多管理費喔。'
+    },
+    {
+      tabLabel: '2. 挖掘',
+      title: '步驟①：選「挖掘」打通道路',
+      caption: '切到「挖掘」分頁 → 選「挖掘1格」，點選緊鄰地板的棕色土牆即可開路！',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-tabs">
+            <span class="gv-tab is-picked">⛏ 挖掘</span>
+            <span class="gv-tab">🏠 居住</span>
+            <span class="gv-tab">🪤 陷阱</span>
+          </div>
+          <span class="gv-arrow">→</span>
+          <span class="gv-tool is-picked"><img src="assets/icons/icon_dig.png" alt="" onerror="this.style.display='none'">挖掘1格 (-5)</span>
+        </div>
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor"></div>
+          <div class="gv-tile wall is-dig-anim is-green"><span class="gv-hand">👆</span></div>
+          <div class="gv-tile wall is-dig-anim"></div>
+          <div class="gv-tile bedrock" title="硬岩盤"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+      `,
+      points: [
+        '在右側工具箱點選「<strong>挖掘</strong>」分頁 →「<strong>挖掘1格</strong>（管理費 5）」，點選相鄰地板、入口或管理室的土牆即可挖開。',
+        '<strong>入口與管理室之間必須打通通道，才能開始進攻。</strong>',
+        '灰色的<strong>硬岩盤</strong>與地圖外圍邊界無法挖掘（第 6 話會解鎖破壞岩盤）。挖錯時可用「<strong>填回去</strong>（+5）」復原。'
+      ],
+      tip: '先繞過灰色岩盤，從入口一路挖到管理室連成一條通道吧！'
+    },
+    {
+      tabLabel: '3. 居住',
+      title: '步驟②：選「居住」安排房客入住',
+      caption: '在「居住」分頁選擇房客，點選出現綠框的 3×3 空地板「左上角那一格」！',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-tabs">
+            <span class="gv-tab">⛏ 挖掘</span>
+            <span class="gv-tab is-picked">🏠 居住</span>
+            <span class="gv-tab">🪤 陷阱</span>
+          </div>
+          <span class="gv-arrow">→</span>
+          <span class="gv-tool is-picked"><img src="assets/characters/pakuzo.png" alt="" onerror="this.style.display='none'">大口怪 (3×3)</span>
+        </div>
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-grid gv-grid-3x3">
+            <div class="gv-tile floor is-room-anim is-green"><span class="gv-hand">👆</span></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"><img src="assets/characters/pakuzo.png" alt="" onerror="this.textContent='🍖'"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+          </div>
+          <div class="gv-tool"><img src="assets/characters/bibirine.png" alt="" onerror="this.style.display='none'">抖抖妮 (20)</div>
+        </div>
+      `,
+      points: [
+        '在「<strong>居住</strong>」分頁選擇房客後，點選足夠寬敞空地板的<strong>左上角格</strong>，就能連同房間一起入住（初始地圖已有 3 塊 3×3 空地）。',
+        '第 1 話夥伴：近戰主力<strong>大口怪</strong>（3×3・費用 25／咬 3 口會午睡 3 秒）與拉警報強化同伴的<strong>抖抖妮</strong>（3×3・費用 20）。第 2 話還會解鎖 5×4 的<strong>咚隆怪</strong>！',
+        '建造階段中，<strong>點選地圖上的房間再點另一處空地</strong>（或使用「搬家」）即可免費調整位置。「<strong>退租</strong>」會全額退還入住費用。'
+      ],
+      tip: '出現綠框代表可以配置！黃框表示空間或管理費不足，紅框則是有障礙物喔。'
+    },
+    {
+      tabLabel: '4. 陷阱',
+      title: '步驟③：選「陷阱」佈置通道機關',
+      caption: '從「陷阱」分頁選擇尖刺陷阱或噪音裝置，點選挖好的普通通道地板即可設置！',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-tabs">
+            <span class="gv-tab">⛏ 挖掘</span>
+            <span class="gv-tab">🏠 居住</span>
+            <span class="gv-tab is-picked">🪤 陷阱</span>
+          </div>
+          <span class="gv-arrow">→</span>
+          <span class="gv-tool is-picked"><img src="assets/traps/trap_spike.png" alt="" onerror="this.style.display='none'">尖刺陷阱 (15)</span>
+          <span class="gv-tool"><img src="assets/traps/trap_noise.png" alt="" onerror="this.style.display='none'">噪音裝置 (15)</span>
+        </div>
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor"><span class="gv-walker is-marching"><img src="assets/enemies/enemy_yoshida.png" alt="" onerror="this.textContent='👷'"></span></div>
+          <div class="gv-tile floor is-green">
+            <img src="assets/traps/trap_spike.png" alt="" onerror="this.textContent='📌'">
+            <span class="gv-hand">👆</span>
+          </div>
+          <div class="gv-tile floor">
+            <img src="assets/traps/trap_noise.png" alt="" onerror="this.textContent='🔔'">
+            <span class="gv-pop">-5</span>
+          </div>
+          <div class="gv-tile floor"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+      `,
+      points: [
+        '在「<strong>陷阱</strong>」分頁選好設備後，點選非房間・非入口・非管理室的<strong>普通空地板（通道）</strong>即可放置。',
+        '<strong>尖刺陷阱</strong>（15）可對踩上的敵人造成 20 傷害；<strong>噪音裝置</strong>（15）可造成範圍 5 傷害並吵醒附近的咚隆怪（第 4 話起會陸續解鎖新陷阱）。',
+        '建造階段中<strong>點選場上陷阱再點另一處空地</strong>就能免費移動。用「<strong>拆除設備</strong>」撤除未使用過的設備，可<strong>全額退還費用</strong>。'
+      ],
+      tip: '先在業者必經的通道放一個「尖刺陷阱」，就能大幅削弱他們的體力喔！'
+    },
+    {
+      tabLabel: '5. 敵情',
+      title: '查看預期路線與業者特性，巧妙迎擊！',
+      caption: '開啟「預期路線 ON」用水藍色預覽業者動線，針對敵人類型調整佈局',
+      visual: () => `
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor is-route"></div>
+          <div class="gv-tile floor is-route"><img src="assets/traps/trap_spike.png" alt="" onerror="this.textContent='📌'"></div>
+          <div class="gv-tile floor is-route"></div>
+          <div class="gv-tile room"><img src="assets/characters/bibirine.png" alt="" onerror="this.textContent='🐰'"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+        <div class="gv-enemy-cards" aria-hidden="true">
+          <div class="gv-enemy-mini"><img src="assets/enemies/enemy_yoshida.png" alt="" onerror="this.style.display='none'"><div><strong>吉田（第1話起）</strong><br>優先右轉前進</div></div>
+          <div class="gv-enemy-mini"><img src="assets/enemies/enemy_gen.png" alt="" onerror="this.style.display='none'"><div><strong>阿源（第3話起）</strong><br>閃避尖刺與地洞</div></div>
+          <div class="gv-enemy-mini"><img src="assets/enemies/enemy_gonda.png" alt="" onerror="this.style.display='none'"><div><strong>權田（第7話起）</strong><br>會破壞場上設備</div></div>
+        </div>
+      `,
+      points: [
+        '開啟工具箱的「<strong>預期路線 ON/OFF</strong>」（選擇陷阱時會自動開啟），即可用水藍色查看業者常走的動線。',
+        '將房客的<strong>索敵範圍（黃色）</strong>與陷阱疊在預期路線上，就能高效率輸出傷害。',
+        '關卡推進後會出現能看穿陷阱的<strong>阿源</strong>、會拆設備的<strong>權田</strong>等強敵，記得先看右下角的「<strong>下一波拆遷業者</strong>」預報做好準備。'
+      ],
+      tip: '別只挖直線通道，稍微繞點遠路就能幫房客和陷阱爭取更多攻擊時間！'
+    },
+    {
+      tabLabel: '6. 戰鬥',
+      title: '準備就緒就迎接拆遷業者吧！',
+      caption: '按下方的「迎接拆遷業者」開戰！即使失敗也能微調佈局無限重來',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <span class="gv-start-btn" style="position:relative">📣 迎接拆遷業者<span class="gv-hand">👆</span></span>
+        </div>
+        <div class="gv-row" aria-hidden="true">
+          <span class="gv-tool"><img src="assets/icons/icon_pause.png" alt="" onerror="this.style.display='none'">暫停</span>
+          <span class="gv-tool">▶ ×1</span>
+          <span class="gv-tool">▶▶ ×2</span>
+          <span class="gv-tool" style="position:relative"><img src="assets/icons/icon_money.png" alt="" onerror="this.style.display='none'">撿拾遺落物<span class="gv-pop is-gold">+10</span></span>
+        </div>
+      `,
+      points: [
+        '只要<strong>至少配置 1 位房客</strong>且<strong>入口～管理室通道暢通</strong>，就能按下畫面下方的「<strong>📣 迎接拆遷業者</strong>」開始防衛！',
+        '戰鬥中房客與陷阱會自動行動，可用地圖上方的按鈕切換<strong>暫停</strong>或倍速（<strong>×1 / ×2</strong>）。',
+        '就算失敗，點結算畫面的「<strong>調整配置重新挑戰</strong>」就能回到開戰前微調。隨時都能從上方「<strong>📖 玩法說明</strong>」重開本指南！'
+      ],
+      tip: '準備完成！現在就到第 1 話的地下空間試試「挖掘 → 居住 → 陷阱」吧！'
+    }
+  ];
+
   function getSteps() {
-    return isPt() ? STEPS_PT : isEs() ? STEPS_ES : isEn() ? STEPS_EN : STEPS_JA;
+    return isZh() ? STEPS_ZH : isPt() ? STEPS_PT : isEs() ? STEPS_ES : isEn() ? STEPS_EN : STEPS_JA;
   }
 
   let currentStep = 0;
@@ -797,40 +983,40 @@ const WakeariGuide = (() => {
     if (dockEl) {
       const btn = dockEl.querySelector('#guideOpenBtn');
       if (btn) {
-        btn.textContent = t('📖 遊び方', '📖 Guide', '📖 Guía', '📖 Guia');
-        btn.setAttribute('aria-label', t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido'));
-        btn.setAttribute('title', t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido'));
+        btn.textContent = t('📖 遊び方', '📖 Guide', '📖 Guía', '📖 Guia', '📖 玩法說明');
+        btn.setAttribute('aria-label', t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南'));
+        btn.setAttribute('title', t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南'));
       }
     }
     if (coachEl) {
-      coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide', 'Guía paso a paso Cap. 1', 'Guia passo a passo Cap. 1'));
+      coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide', 'Guía paso a paso Cap. 1', 'Guia passo a passo Cap. 1', '第 1 話操作引導'));
       const gBtn = coachEl.querySelector('#coachGuideBtn');
-      if (gBtn) gBtn.textContent = t('📖 詳しく', '📖 Details', '📖 Ver más', '📖 Ver mais');
+      if (gBtn) gBtn.textContent = t('📖 詳しく', '📖 Details', '📖 Ver más', '📖 Ver mais', '📖 詳細說明');
       const cBtn = coachEl.querySelector('#coachCloseBtn');
-      if (cBtn) cBtn.setAttribute('aria-label', t('ナビを閉じる', 'Hide Guide Bar', 'Ocultar barra guía', 'Ocultar barra guia'));
+      if (cBtn) cBtn.setAttribute('aria-label', t('ナビを閉じる', 'Hide Guide Bar', 'Ocultar barra guía', 'Ocultar barra guia', '關閉操作引導'));
     }
     if (overlayEl) {
       const steps = getSteps();
       const headTitle = overlayEl.querySelector('.guide-head-title');
-      if (headTitle) headTitle.textContent = t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide', '📖 Guía de Pensión Wakeari', '📖 Guia da Pensão Wakeari');
+      if (headTitle) headTitle.textContent = t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide', '📖 Guía de Pensión Wakeari', '📖 Guia da Pensão Wakeari', '📖 怪咖莊 玩法指南');
       const closeTop = overlayEl.querySelector('#guideCloseTop');
       if (closeTop) {
-        closeTop.textContent = t('✕ 閉じる', '✕ Close', '✕ Cerrar', '✕ Fechar');
-        closeTop.setAttribute('aria-label', t('ガイドを途中で閉じる', 'Close guide', 'Cerrar guía', 'Fechar guia'));
+        closeTop.textContent = t('✕ 閉じる', '✕ Close', '✕ Cerrar', '✕ Fechar', '✕ 關閉');
+        closeTop.setAttribute('aria-label', t('ガイドを途中で閉じる', 'Close guide', 'Cerrar guía', 'Fechar guia', '關閉玩法指南'));
       }
       const nav = overlayEl.querySelector('#guideStepNav');
       if (nav) {
-        nav.setAttribute('aria-label', t('ガイドのステップ', 'Guide steps', 'Pasos de la guía', 'Passos do guia'));
+        nav.setAttribute('aria-label', t('ガイドのステップ', 'Guide steps', 'Pasos de la guía', 'Passos do guia', '指南步驟'));
         nav.innerHTML = steps
           .map((st, idx) => `<button type="button" class="guide-step-tab" data-guide-step="${idx}">${st.tabLabel}</button>`)
           .join('');
       }
       const prevBtn = overlayEl.querySelector('#guidePrevBtn');
-      if (prevBtn) prevBtn.textContent = t('← 前へ', '← Back', '← Atrás', '← Voltar');
+      if (prevBtn) prevBtn.textContent = t('← 前へ', '← Back', '← Atrás', '← Voltar', '← 上一步');
       const skipBtn = overlayEl.querySelector('#guideSkipBtn');
-      if (skipBtn) skipBtn.textContent = t('途中で閉じる', 'Skip Guide', 'Saltar guía', 'Pular guia');
+      if (skipBtn) skipBtn.textContent = t('途中で閉じる', 'Skip Guide', 'Saltar guía', 'Pular guia', '先關閉指南');
       const moguruImg = overlayEl.querySelector('.guide-moguru-tip img');
-      if (moguruImg) moguruImg.alt = t('大家・モグル', 'Landlord Moguru', 'Casero Moguru', 'Síndico Moguru');
+      if (moguruImg) moguruImg.alt = t('大家・モグル', 'Landlord Moguru', 'Casero Moguru', 'Síndico Moguru', '房東莫古魯');
       renderStep();
     }
     lastCoachSignature = '';
@@ -841,7 +1027,7 @@ const WakeariGuide = (() => {
     if (dockEl || typeof document === 'undefined' || !document.body) return;
     dockEl = document.createElement('div');
     dockEl.id = 'guideDock';
-    dockEl.innerHTML = `<button id="guideOpenBtn" type="button" aria-label="${t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido')}" title="${t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido')}">${t('📖 遊び方', '📖 Guide', '📖 Guía', '📖 Guia')}</button>`;
+    dockEl.innerHTML = `<button id="guideOpenBtn" type="button" aria-label="${t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南')}" title="${t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南')}">${t('📖 遊び方', '📖 Guide', '📖 Guía', '📖 Guia', '📖 玩法說明')}</button>`;
     document.body.append(dockEl);
     const btn = dockEl.querySelector('#guideOpenBtn');
     btn.addEventListener('click', (e) => {
@@ -855,7 +1041,7 @@ const WakeariGuide = (() => {
     if (coachEl || typeof document === 'undefined' || !document.body) return;
     coachEl = document.createElement('aside');
     coachEl.id = 'stage1Coach';
-    coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide', 'Guía paso a paso Cap. 1', 'Guia passo a passo Cap. 1'));
+    coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide', 'Guía paso a paso Cap. 1', 'Guia passo a passo Cap. 1', '第 1 話操作引導'));
     coachEl.hidden = true;
     coachEl.innerHTML = `
       <img class="coach-moguru" src="assets/hero/character_moguru(1).png" alt="" onerror="this.style.display='none'">
@@ -864,8 +1050,8 @@ const WakeariGuide = (() => {
         <span class="coach-text" id="coachText"></span>
       </div>
       <div class="coach-actions">
-        <button type="button" class="coach-mini-btn" id="coachGuideBtn">${t('📖 詳しく', '📖 Details', '📖 Ver más', '📖 Ver mais')}</button>
-        <button type="button" class="coach-mini-btn" id="coachCloseBtn" aria-label="${t('ナビを閉じる', 'Hide Guide Bar', 'Ocultar barra guía', 'Ocultar barra guia')}">✕</button>
+        <button type="button" class="coach-mini-btn" id="coachGuideBtn">${t('📖 詳しく', '📖 Details', '📖 Ver más', '📖 Ver mais', '📖 詳細說明')}</button>
+        <button type="button" class="coach-mini-btn" id="coachCloseBtn" aria-label="${t('ナビを閉じる', 'Hide Guide Bar', 'Ocultar barra guía', 'Ocultar barra guia', '關閉操作引導')}">✕</button>
       </div>
     `;
     document.body.append(coachEl);
@@ -895,26 +1081,26 @@ const WakeariGuide = (() => {
       <div class="guide-card" id="guideCard">
         <header class="guide-head">
           <div class="guide-head-left">
-            <h2 class="guide-head-title">${t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide', '📖 Guía de Pensión Wakeari', '📖 Guia da Pensão Wakeari')}</h2>
+            <h2 class="guide-head-title">${t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide', '📖 Guía de Pensión Wakeari', '📖 Guia da Pensão Wakeari', '📖 怪咖莊 玩法指南')}</h2>
             <span class="guide-step-count" id="guideStepCount">1 / ${steps.length}</span>
           </div>
-          <button type="button" class="guide-close-top" id="guideCloseTop" aria-label="${t('ガイドを途中で閉じる', 'Close guide', 'Cerrar guía', 'Fechar guia')}">${t('✕ 閉じる', '✕ Close', '✕ Cerrar', '✕ Fechar')}</button>
+          <button type="button" class="guide-close-top" id="guideCloseTop" aria-label="${t('ガイドを途中で閉じる', 'Close guide', 'Cerrar guía', 'Fechar guia', '關閉玩法指南')}">${t('✕ 閉じる', '✕ Close', '✕ Cerrar', '✕ Fechar', '✕ 關閉')}</button>
         </header>
-        <nav class="guide-step-nav" id="guideStepNav" aria-label="${t('ガイドのステップ', 'Guide steps', 'Pasos de la guía', 'Passos do guia')}"></nav>
+        <nav class="guide-step-nav" id="guideStepNav" aria-label="${t('ガイドのステップ', 'Guide steps', 'Pasos de la guía', 'Passos do guia', '指南步驟')}"></nav>
         <div class="guide-body" id="guideBody">
           <h3 class="guide-step-title" id="guideStepTitle"></h3>
           <div class="guide-visual" id="guideVisual"></div>
           <ul class="guide-points" id="guidePoints"></ul>
           <div class="guide-moguru-tip">
-            <img src="assets/hero/character_moguru(1).png" alt="${t('大家・モグル', 'Landlord Moguru', 'Casero Moguru', 'Síndico Moguru')}" onerror="this.style.display='none'">
+            <img src="assets/hero/character_moguru(1).png" alt="${t('大家・モグル', 'Landlord Moguru', 'Casero Moguru', 'Síndico Moguru', '房東莫古魯')}" onerror="this.style.display='none'">
             <span id="guideTipText"></span>
           </div>
         </div>
         <footer class="guide-foot">
-          <button type="button" class="guide-btn" id="guidePrevBtn">${t('← 前へ', '← Back', '← Atrás', '← Voltar')}</button>
+          <button type="button" class="guide-btn" id="guidePrevBtn">${t('← 前へ', '← Back', '← Atrás', '← Voltar', '← 上一步')}</button>
           <div class="guide-foot-right">
-            <button type="button" class="guide-btn is-ghost" id="guideSkipBtn">${t('途中で閉じる', 'Skip Guide', 'Saltar guía', 'Pular guia')}</button>
-            <button type="button" class="guide-btn is-primary" id="guideNextBtn">${t('次へ →', 'Next →', 'Siguiente →', 'Próximo →')}</button>
+            <button type="button" class="guide-btn is-ghost" id="guideSkipBtn">${t('途中で閉じる', 'Skip Guide', 'Saltar guía', 'Pular guia', '先關閉指南')}</button>
+            <button type="button" class="guide-btn is-primary" id="guideNextBtn">${t('次へ →', 'Next →', 'Siguiente →', 'Próximo →', '下一步 →')}</button>
           </div>
         </footer>
       </div>
@@ -981,7 +1167,9 @@ const WakeariGuide = (() => {
     overlayEl.querySelector('#guideStepTitle').textContent = step.title;
     overlayEl.querySelector('#guideVisual').innerHTML = `${step.visual()}<div class="gv-caption">${step.caption}</div>`;
     overlayEl.querySelector('#guidePoints').innerHTML = step.points.map((p) => `<li>${p}</li>`).join('');
-    overlayEl.querySelector('#guideTipText').textContent = (isPt() || isEs() || isEn())
+    overlayEl.querySelector('#guideTipText').textContent = isZh()
+      ? `莫古魯：「${step.tip}」`
+      : (isPt() || isEs() || isEn())
       ? `Moguru: "${step.tip}"`
       : `モグル：「${step.tip}」`;
 
@@ -998,7 +1186,7 @@ const WakeariGuide = (() => {
     prevBtn.disabled = currentStep === 0;
     const isLast = currentStep === steps.length - 1;
     skipBtn.hidden = isLast;
-    nextBtn.textContent = isLast ? t('さあ、始めよう！', 'Let’s Play!', '¡A Jugar!', 'Vamos Jogar!') : t('次へ →', 'Next →', 'Siguiente →', 'Próximo →');
+    nextBtn.textContent = isLast ? t('さあ、始めよう！', 'Let’s Play!', '¡A Jugar!', 'Vamos Jogar!', '開始吧！') : t('次へ →', 'Next →', 'Siguiente →', 'Próximo →', '下一步 →');
 
     const bodyEl = overlayEl.querySelector('#guideBody');
     if (bodyEl) bodyEl.scrollTop = 0;
@@ -1205,44 +1393,44 @@ const WakeariGuide = (() => {
     let targetTile = null;
 
     if (!info.connected) {
-      stepBadge = t('ステージ1手順 1 / 4（通路を掘る）', 'Ch.1 Step 1 / 4 (Dig a Path)', 'Cap.1 Paso 1 / 4 (Cava un Camino)', 'Cap.1 Passo 1 / 4 (Cave um Caminho)');
+      stepBadge = t('ステージ1手順 1 / 4（通路を掘る）', 'Ch.1 Step 1 / 4 (Dig a Path)', 'Cap.1 Paso 1 / 4 (Cava un Camino)', 'Cap.1 Passo 1 / 4 (Cave um Caminho)', '第 1 話步驟 1 / 4（挖掘通道）');
       if (info.activeTab !== 'dig') {
-        text = t('右の「⛏ 掘る」タブを選んで、地下の壁を掘ろう！', 'Select the "Dig" tab on the right to carve a hallway!', '¡Elige la pestaña "Cavar" a la derecha para abrir paso!', 'Abra a aba "Cavar" à direita para abrir um corredor!');
+        text = t('右の「⛏ 掘る」タブを選んで、地下の壁を掘ろう！', 'Select the "Dig" tab on the right to carve a hallway!', '¡Elige la pestaña "Cavar" a la derecha para abrir paso!', 'Abra a aba "Cavar" à direita para abrir um corredor!', '點選右側的「⛏ 挖掘」分頁，挖開地下牆壁吧！');
         targetSelector = '#tabs button[data-tab="dig"]';
       } else if (info.mode !== 'dig') {
-        text = t('「1マス掘る（-5）」を選んで壁をタップしよう！', 'Pick "Dig 1 Tile (-5)" and tap a wall!', '¡Elige "Cavar 1 Casilla (-5)" y toca un muro!', 'Escolha "Cavar 1 Bloco (-5)" e toque numa parede!');
+        text = t('「1マス掘る（-5）」を選んで壁をタップしよう！', 'Pick "Dig 1 Tile (-5)" and tap a wall!', '¡Elige "Cavar 1 Casilla (-5)" y toca un muro!', 'Escolha "Cavar 1 Bloco (-5)" e toque numa parede!', '選擇「挖掘1格（-5）」再點選牆壁吧！');
         targetSelector = '#tools button[data-mode="dig"]';
       } else {
         targetTile = findNextDigTile(info.tiles);
-        text = t('光っている壁をタップ！ 入口から管理室まで道をつなごう', 'Tap the glowing wall to connect Entry and Office!', '¡Toca el muro brillante para unir Entrada y Oficina!', 'Toque na parede brilhante para ligar Entrada e Escritório!');
+        text = t('光っている壁をタップ！ 入口から管理室まで道をつなごう', 'Tap the glowing wall to connect Entry and Office!', '¡Toca el muro brillante para unir Entrada y Oficina!', 'Toque na parede brilhante para ligar Entrada e Escritório!', '點選發光的牆壁！從入口一路打通到管理室吧');
       }
     } else if (!info.units || info.units.length === 0) {
-      stepBadge = t('ステージ1手順 2 / 4（住人を配置）', 'Ch.1 Step 2 / 4 (Place a Resident)', 'Cap.1 Paso 2 / 4 (Instala un Vecino)', 'Cap.1 Passo 2 / 4 (Instale um Morador)');
+      stepBadge = t('ステージ1手順 2 / 4（住人を配置）', 'Ch.1 Step 2 / 4 (Place a Resident)', 'Cap.1 Paso 2 / 4 (Instala un Vecino)', 'Cap.1 Passo 2 / 4 (Instale um Morador)', '第 1 話步驟 2 / 4（配置房客）');
       if (info.activeTab !== 'home') {
-        text = t('道がつながった！ 次は「🏠 住まい」タブを押そう', 'Path connected! Now select the "Homes" tab.', '¡Camino listo! Ahora abre la pestaña "Hogar".', 'Caminho ligado! Agora abra a aba "Morar".');
+        text = t('道がつながった！ 次は「🏠 住まい」タブを押そう', 'Path connected! Now select the "Homes" tab.', '¡Camino listo! Ahora abre la pestaña "Hogar".', 'Caminho ligado! Agora abra a aba "Morar".', '通道打通了！接著點選「🏠 居住」分頁吧');
         targetSelector = '#tabs button[data-tab="home"]';
       } else if (info.mode !== 'pak' && info.mode !== 'bibi') {
-        text = t('「パクゾー（-25）」か「ビビリーヌ（-20）」を選ぼう！', 'Pick "Chompo (-25)" or "Jitterina (-20)"!', '¡Elige a "Zampón (-25)" o "Tiemblina (-20)"!', 'Escolha "Bocão (-25)" ou "Tremelica (-20)"!');
+        text = t('「パクゾー（-25）」か「ビビリーヌ（-20）」を選ぼう！', 'Pick "Chompo (-25)" or "Jitterina (-20)"!', '¡Elige a "Zampón (-25)" o "Tiemblina (-20)"!', 'Escolha "Bocão (-25)" ou "Tremelica (-20)"!', '選擇「大口怪（-25）」或「抖抖妮（-20）」吧！');
         targetSelector = '#tools button[data-mode="pak"]';
       } else {
         targetTile = findResidentSpot(info.tiles, info.rooms, info.equip);
-        text = t('光っている3×3空き床の「左上マス」をタップして配置！', 'Tap the glowing top-left tile of an open 3×3 area!', '¡Toca la esquina superior izquierda del área 3×3 brillante!', 'Toque no canto superior esquerdo da área 3×3 brilhante!');
+        text = t('光っている3×3空き床の「左上マス」をタップして配置！', 'Tap the glowing top-left tile of an open 3×3 area!', '¡Toca la esquina superior izquierda del área 3×3 brillante!', 'Toque no canto superior esquerdo da área 3×3 brilhante!', '點選發光 3×3 空地板的「左上角格」即可配置！');
       }
     } else if ((!info.equip || Object.keys(info.equip).length === 0) && info.money >= 15) {
-      stepBadge = t('ステージ1手順 3 / 4（罠を仕掛ける）', 'Ch.1 Step 3 / 4 (Set a Trap)', 'Cap.1 Paso 3 / 4 (Pon una Trampa)', 'Cap.1 Passo 3 / 4 (Monte uma Armadilha)');
+      stepBadge = t('ステージ1手順 3 / 4（罠を仕掛ける）', 'Ch.1 Step 3 / 4 (Set a Trap)', 'Cap.1 Paso 3 / 4 (Pon una Trampa)', 'Cap.1 Passo 3 / 4 (Monte uma Armadilha)', '第 1 話步驟 3 / 4（設置陷阱）');
       if (info.activeTab !== 'trap') {
-        text = t('住人が入居したよ！ 「🪤 罠」タブを押して設備を選ぼう', 'Resident moved in! Open the "Traps" tab next.', '¡Vecino instalado! Abre ahora la pestaña "Trampas".', 'Morador instalado! Agora abra a aba "Armadilhas".');
+        text = t('住人が入居したよ！ 「🪤 罠」タブを押して設備を選ぼう', 'Resident moved in! Open the "Traps" tab next.', '¡Vecino instalado! Abre ahora la pestaña "Trampas".', 'Morador instalado! Agora abra a aba "Armadilhas".', '房客入住了！點選「🪤 陷阱」分頁挑選設備吧');
         targetSelector = '#tabs button[data-tab="trap"]';
       } else if (info.mode !== 'spike' && info.mode !== 'noise') {
-        text = t('「トゲ罠（-15）」か「騒音装置（-15）」を選ぼう！', 'Pick "Spike Trap (-15)" or "Noise Maker (-15)"!', '¡Elige "Trampa Púas (-15)" o "Bocina Ruidosa (-15)"!', 'Escolha "Piso Espinhos (-15)" ou "Buzina Alta (-15)"!');
+        text = t('「トゲ罠（-15）」か「騒音装置（-15）」を選ぼう！', 'Pick "Spike Trap (-15)" or "Noise Maker (-15)"!', '¡Elige "Trampa Púas (-15)" o "Bocina Ruidosa (-15)"!', 'Escolha "Piso Espinhos (-15)" ou "Buzina Alta (-15)"!', '選擇「尖刺陷阱（-15）」或「噪音裝置（-15）」吧！');
         targetSelector = '#tools button[data-mode="spike"]';
       } else {
         targetTile = findTrapSpot(info.tiles, info.rooms, info.units, info.equip);
-        text = t('光っている通路マスをタップして罠を仕掛けよう！', 'Tap the glowing hallway tile to set your trap!', '¡Toca el pasillo brillante para colocar tu trampa!', 'Toque no corredor brilhante para armar sua armadilha!');
+        text = t('光っている通路マスをタップして罠を仕掛けよう！', 'Tap the glowing hallway tile to set your trap!', '¡Toca el pasillo brillante para colocar tu trampa!', 'Toque no corredor brilhante para armar sua armadilha!', '點選發光的通道格來佈置陷阱吧！');
       }
     } else {
-      stepBadge = t('ステージ1手順 4 / 4（防衛スタート）', 'Ch.1 Step 4 / 4 (Start Defense)', 'Cap.1 Paso 4 / 4 (¡A Defender!)', 'Cap.1 Passo 4 / 4 (Defender!)');
-      text = t('準備OK！ 下の「📣 立ち退き業者を迎える」で戦闘開始！', 'All set! Hit "Bring On the Crew!" below to begin!', '¡Todo listo! Pulsa "¡Que Vengan!" abajo para empezar.', 'Tudo pronto! Clique em "Pode Vir!" abaixo para começar!');
+      stepBadge = t('ステージ1手順 4 / 4（防衛スタート）', 'Ch.1 Step 4 / 4 (Start Defense)', 'Cap.1 Paso 4 / 4 (¡A Defender!)', 'Cap.1 Passo 4 / 4 (Defender!)', '第 1 話步驟 4 / 4（開始防衛）');
+      text = t('準備OK！ 下の「📣 立ち退き業者を迎える」で戦闘開始！', 'All set! Hit "Bring On the Crew!" below to begin!', '¡Todo listo! Pulsa "¡Que Vengan!" abajo para empezar.', 'Tudo pronto! Clique em "Pode Vir!" abaixo para começar!', '準備就緒！按下方的「📣 迎接拆遷業者」開戰吧！');
       targetSelector = '#start';
     }
 

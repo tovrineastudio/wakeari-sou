@@ -21,7 +21,7 @@
   const helpCloseBtn = document.getElementById('fullscreenHelpClose');
   const shellToast = document.getElementById('shellToast');
   const langToggleBtn = document.getElementById('langToggleBtn');
-  const t = (ja, en, es, pt) => (window.WakeariI18n ? window.WakeariI18n.pick(ja, en, es, pt) : ja);
+  const t = (ja, en, es, pt, zh) => (window.WakeariI18n ? window.WakeariI18n.pick(ja, en, es, pt, zh) : ja);
 
   let currentScreen = 'title';
   let currentScale = 1;
@@ -181,8 +181,8 @@
     fsBtn.classList.toggle('is-fullscreen', active);
     fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
     const tip = active
-      ? t('全画面表示を解除 (EXIT FULLSCREEN)', 'Exit Fullscreen (EXIT FULLSCREEN)', 'Salir de pantalla completa (EXIT FULLSCREEN)', 'Sair da tela cheia (EXIT FULLSCREEN)')
-      : t('全画面表示にする (FULLSCREEN)', 'Enter Fullscreen (FULLSCREEN)', 'Pantalla completa (FULLSCREEN)', 'Entrar em tela cheia (FULLSCREEN)');
+      ? t('全画面表示を解除 (EXIT FULLSCREEN)', 'Exit Fullscreen (EXIT FULLSCREEN)', 'Salir de pantalla completa (EXIT FULLSCREEN)', 'Sair da tela cheia (EXIT FULLSCREEN)', '結束全螢幕顯示 (EXIT FULLSCREEN)')
+      : t('全画面表示にする (FULLSCREEN)', 'Enter Fullscreen (FULLSCREEN)', 'Pantalla completa (FULLSCREEN)', 'Entrar em tela cheia (FULLSCREEN)', '切換為全螢幕顯示 (FULLSCREEN)');
     fsBtn.setAttribute('aria-label', tip);
     fsBtn.setAttribute('title', tip);
     if (fsLabel) {
@@ -204,26 +204,30 @@
           '端末を横向きにしてください',
           'Please rotate your device to landscape',
           'Gira tu dispositivo en horizontal',
-          'Gire seu aparelho para a horizontal'
+          'Gire seu aparelho para a horizontal',
+          '請將裝置旋轉為橫向'
         );
         rotateDesc.textContent = t(
           'アプリ版は横画面でのプレイを標準としています。端末を横向きにすると画面いっぱいに表示されます。',
           'Landscape view is standard for the app. Rotate your device horizontally for the best full-screen view.',
           'La app está diseñada para jugarse en horizontal. Gira tu teléfono para ver la pantalla completa.',
-          'O app foi feito para jogar na horizontal. Gire o celular para ver a tela inteira.'
+          'O app foi feito para jogar na horizontal. Gire o celular para ver a tela inteira.',
+          '應用程式版建議以橫向螢幕遊玩。將裝置轉為橫向即可滿版顯示。'
         );
       } else {
         rotateTitle.textContent = t(
           '横画面でのプレイをおすすめします',
           'Landscape mode recommended',
           'Recomendamos jugar en horizontal',
-          'Recomendamos jogar na horizontal'
+          'Recomendamos jogar na horizontal',
+          '建議使用橫向螢幕遊玩'
         );
         rotateDesc.textContent = t(
           '端末を横向きにすると地下マップが画面いっぱいに表示されます。',
           'Rotate your device horizontally to view the entire underground map comfortably.',
           'Gira el dispositivo en horizontal para ver cómodamente todo el mapa subterráneo.',
-          'Gire o aparelho para a horizontal para ver todo o mapa subterrâneo com conforto.'
+          'Gire o aparelho para a horizontal para ver todo o mapa subterrâneo com conforto.',
+          '將裝置轉為橫向即可舒適地完整檢視地下地圖。'
         );
       }
     }
@@ -339,7 +343,8 @@
         'すでにホーム画面アプリとして全画面表示中です。',
         'Already running fullscreen as a Home Screen app.',
         'Ya estás jugando en pantalla completa desde la app.',
-        'Você já está jogando em tela cheia pelo app.'
+        'Você já está jogando em tela cheia pelo app.',
+        '目前已透過主畫面應用程式以全螢幕顯示中。'
       ));
     } else if (isIosDevice()) {
       openHelpModal();
@@ -348,7 +353,8 @@
         'このブラウザー環境では全画面表示を利用できません。通常表示のままプレイできます。',
         'Fullscreen is unavailable in this browser. You can keep playing in normal view.',
         'La pantalla completa no está disponible en este navegador. Puedes seguir jugando en vista normal.',
-        'Tela cheia indisponível neste navegador. Você pode continuar jogando no modo normal.'
+        'Tela cheia indisponível neste navegador. Você pode continuar jogando no modo normal.',
+        '此瀏覽器環境不支援全螢幕顯示，仍可維持一般畫面繼續遊玩。'
       ));
     }
   }
@@ -367,7 +373,8 @@
         '全画面表示に切り替えられませんでした。通常表示のままプレイできます。',
         'Could not enter fullscreen. You can keep playing in normal view.',
         'No se pudo activar la pantalla completa. Puedes seguir jugando en vista normal.',
-        'Não foi possível ativar a tela cheia. Você pode continuar jogando no modo normal.'
+        'Não foi possível ativar a tela cheia. Você pode continuar jogando no modo normal.',
+        '無法切換至全螢幕顯示，仍可維持一般畫面繼續遊玩。'
       ));
     }
   }

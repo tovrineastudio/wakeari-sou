@@ -22,6 +22,12 @@ html,body{
   touch-action:manipulation;
   font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
 }
+html[data-lang="zh-TW"],
+html[data-lang="zh-TW"] body,
+html[lang="zh-TW"],
+html[lang="zh-TW"] body{
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC","Source Han Sans TC",sans-serif;
+}
 
 /* Invisible probe to measure CSS safe-area insets in pixels */
 #safe-area-probe{
@@ -482,8 +488,13 @@ html[data-screen="story"] #pwaTitleDock{
   #installBtn,
   #saveTransferBtn{
     min-height:40px;
-    padding:6px 11px;
-    font-size:12px;
+    padding:6px 10px;
+    font-size:11.5px;
+  }
+  #langToggleBtn{
+    gap:3px;
+    max-width:calc(100vw - 20px);
+    flex-wrap:wrap;
   }
 }
 

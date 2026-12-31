@@ -1,14 +1,18 @@
-/* Shared JA/EN/ES/PT-BR localization engine & curated comedy-strategy translations for 立ち退きません！ ～地下のわけあり荘～ */
+/* Shared JA/EN/ES/PT-BR/zh-TW localization engine & curated comedy-strategy translations for 立ち退きません！ ～地下のわけあり荘～ */
 window.WakeariI18n = (() => {
   'use strict';
 
   const STORAGE_KEY = 'wakeari-lang-v1';
-  const SUPPORTED_LANGS = ['ja', 'en', 'es', 'pt-BR'];
+  const SUPPORTED_LANGS = ['ja', 'en', 'es', 'pt-BR', 'zh-TW'];
   const listeners = new Set();
 
   function normalizeLang(v) {
     if (v === 'en' || v === 'es') return v;
-    if (typeof v === 'string' && v.toLowerCase().startsWith('pt')) return 'pt-BR';
+    if (typeof v === 'string') {
+      const low = v.toLowerCase();
+      if (low.startsWith('pt')) return 'pt-BR';
+      if (low === 'zh-tw' || low === 'zh_tw' || low === 'zh-hant' || low.startsWith('zh')) return 'zh-TW';
+    }
     return 'ja';
   }
 
@@ -93,7 +97,9 @@ window.WakeariI18n = (() => {
   const isEn = () => currentLang === 'en';
   const isEs = () => currentLang === 'es';
   const isPt = () => currentLang === 'pt-BR';
-  const pick = (ja, en, es, pt) => {
+  const isZh = () => currentLang === 'zh-TW';
+  const pick = (ja, en, es, pt, zh) => {
+    if (currentLang === 'zh-TW') return zh !== undefined ? zh : en;
     if (currentLang === 'pt-BR') return pt !== undefined ? pt : en;
     if (currentLang === 'es') return es !== undefined ? es : en;
     if (currentLang === 'en') return en;
@@ -1144,78 +1150,430 @@ window.WakeariI18n = (() => {
     '物音': 'Barulho'
   };
 
+  // --- Curated Game Dictionaries (Taiwanese Traditional Chinese — Comedy-Strategy Tone, Compact & Natural) ---
+  const RESIDENTS_ZH = {
+    pak: {
+      name: '大口怪',
+      shortDesc: '3×3／追擊並大口咬住敵人，吃飽後會睡午覺3秒。',
+      desc: '會追著敵人攻擊。每咬3次就會睡午覺3秒。',
+      legend: '藍＝活動／黃＝索敵／紅框＝相鄰攻擊',
+      weakness: '吃飽就會睡午覺'
+    },
+    bibi: {
+      name: '抖抖妮',
+      shortDesc: '3×3／發現敵人就邊逃跑邊拉警報。',
+      desc: '發現敵人會立刻逃跑並拉響警報，尖叫聲會對附近敵人造成5點傷害。',
+      legend: '黃＝警報偵測5格／綠＝支援夥伴6格／紫＝與預期路徑重疊',
+      weakness: '正面火力偏低'
+    },
+    dos: {
+      name: '咚隆怪',
+      shortDesc: '5×4（20格）／聽到噪音或戰鬥就會醒來發動範圍攻擊。',
+      desc: '因噪音或戰鬥驚醒，會走向聲源發動範圍攻擊，結束後回房間睡覺。',
+      legend: '藍＝醒來後接近7格／紅框＝範圍攻擊2格',
+      weakness: '需要起床準備'
+    },
+    pika: {
+      name: '亮晶晶',
+      shortDesc: '3×4／會前往受損設備並在6秒內修好（每波最多2次）。',
+      desc: '負責修理與強化設備。被強化的部分設備會造成額外傷害。',
+      legend: '黃＝修理範圍6格／綠＝設備強化4格',
+      weakness: '需要起床準備'
+    },
+    mie: {
+      name: '愛現妹',
+      shortDesc: '4×4／附近有清醒的夥伴時會愛現，攻擊力提升至9。',
+      desc: '在夥伴旁會大肆炫耀，攻擊力9、追擊8。會將敵人誘往豪華房間5秒，到達門口造成10點傷害（冷卻12秒）。',
+      legend: '綠＝夥伴條件3格／紅框＝攻擊1格',
+      weakness: '需要附近有夥伴'
+    },
+    mayo: {
+      name: '迷路菇',
+      shortDesc: '4×2／規律巡邏走廊，讓鄰近敵人減速30%。',
+      desc: '巡邏時會留下毒孢子，使敵人減速30%並中毒3秒。',
+      legend: '藍＝可巡邏8格／紅框＝孢子1格',
+      weakness: '正面火力偏低'
+    }
+  };
+
+  const ENEMIES_ZH = {
+    y: {
+      name: '菜鳥吉田',
+      shortName: '吉田',
+      ability: '無特殊能力',
+      route: '依右轉→直走→左轉→後退的順序探索通道'
+    },
+    g: {
+      name: '老鳥阿源',
+      shortName: '阿源',
+      ability: '能識破尖刺陷阱與地洞陷阱，自己閃避效果',
+      route: '優先走未探索通道並記住死路，偏好安全的繞路'
+    },
+    h: {
+      name: '阿測先生',
+      shortName: '阿測',
+      ability: '3格內同伴移動速度+15%，並引導走最短路徑',
+      route: '掌握最短路徑並替同伴帶路'
+    },
+    d: {
+      name: '破壞王權田',
+      shortName: '權田',
+      ability: '會直接破壞相鄰的設備',
+      route: '依直走→右轉→左轉→後退的順序探索通道'
+    },
+    k: {
+      name: '蓋章主任',
+      shortName: '蓋章主任',
+      ability: '3格內同伴攻擊頻率與管理室作業速度+20%',
+      route: '跟隨附近部下，無部下時優先直走'
+    },
+    t: {
+      name: '立花部長',
+      fullName: '立花部長',
+      shortName: '立花部長',
+      ability: '尖刺耐性50%、管理室作業1.5倍、周圍同伴攻擊力+10%',
+      route: '完全掌握通往管理室的最短路徑'
+    }
+  };
+
+  const EQUIPMENT_ZH = {
+    spike: {
+      name: '尖刺陷阱',
+      desc: '踩到的敵人受到20點傷害，對破壞王權田額外追加5點傷害。'
+    },
+    noise: {
+      name: '噪音裝置',
+      desc: '能吵醒咚隆怪，並對範圍內的敵人造成5點傷害。'
+    },
+    sticky: {
+      name: '黏黏地板',
+      desc: '踩到的敵人受到5點傷害並減速40%持續3秒（冷卻5秒）。'
+    },
+    fake_sign: {
+      name: '假指示牌',
+      desc: '在岔路誤導敵人方向，該敵人走到下一個岔路時會受到8點傷害。'
+    },
+    pitfall: {
+      name: '地洞陷阱',
+      desc: '踩到的敵人受到15點傷害並動彈不得2秒，限用一次。'
+    },
+    haunted_tv: {
+      name: '鬧鬼電視',
+      desc: '將通道距離2格內的敵人嚇退並造成10點傷害（冷卻12秒）。'
+    },
+    lunchbox: {
+      name: '房東的愛心便當',
+      desc: '也可放在房客房間的空地板上。自動幫通道距離3格內HP低於50%的房客回復20點HP（每波2次／冷卻10秒；亮晶晶強化時回復30點）。'
+    }
+  };
+
+  const STAGES_ZH = [
+    { name: '第一張拆遷通知', warning: '大口怪咬3次就會睡午覺，趁牠睡覺時也要留意通道狀況喔！' },
+    { name: '新人訓練大失敗', warning: '菜鳥吉田會3人一組分批闖入，房客的擺放位置很重要！' },
+    { name: '老鳥親自出馬', warning: '老鳥阿源跟在吉田後面登場！他能識破危險陷阱並自己閃開。' },
+    { name: '配合地下測量', warning: '阿測先生登場！他會提升周圍拆遷業者的移動速度。' },
+    { name: '請問哪邊是捷徑？', warning: '請小心移動加速與識破陷阱的組合。' },
+    { name: '現場自行判斷', warning: '多種不同職能的拆遷業者將聯手闖入。' },
+    { name: '拆除擔當、權田登場', warning: '破壞王權田登場！是會砸毀設備的難纏強敵。' },
+    { name: '工程進度還順利嗎？', warning: '識破陷阱與破壞設備會同時發生。' },
+    { name: '牆壁只是裝飾而已', warning: '血厚的權田還會獲得移動加速支援！' },
+    { name: '蓋章主任的現場視察', warning: '蓋章主任登場！會強化周圍業者的攻擊與管理室作業速度。' },
+    { name: '務必今天內搞定', warning: '各種支援效果層層疊加的混編部隊！' },
+    { name: '全員加班拆遷！', warning: '多支隊伍將接連不斷地闖入！' },
+    { name: '最後通牒通知書', warning: '請小心支援加成與閃避陷阱的聯手攻勢。' },
+    { name: '立花部長突襲稽查', warning: '頭目登場！立花部長擁有尖刺耐性與周圍攻擊強化。' },
+    { name: '絕不搬走！', warning: '最終決戰！全部6種拆遷業者將分3～4波大舉進攻！' }
+  ];
+
+  const STORY_CHAPTERS_ZH = [
+    {
+      title: '絕不搬走！',
+      lines: [
+        '吉田：「大家好～！我來拜託各位配合搬遷了！」',
+        '房東：「哎呀呀。我們這裡可不打算搬家喔？」',
+        '吉田：「欸……可是公司交代，說什麼都要拿到同意章……」',
+        '大口怪：「……好吵喔，別打擾我睡午覺啦。」'
+      ],
+      note: '第一批拆遷業者來了！一起守住怪咖莊吧！'
+    },
+    {
+      title: '剛睡醒的咚隆怪',
+      lines: [
+        '吉田：「這次一定要請你們搬走！」',
+        '房東：「哎呀，您又來光顧啦？」',
+        '咚隆怪：「……咚……咚……」',
+        '大口怪：「喂，別吵醒那傢伙，會很麻煩的。」'
+      ],
+      note: '新房客「咚隆怪」加入！不過吵醒他可是大事不妙？'
+    },
+    {
+      title: '老鳥的直覺',
+      lines: [
+        '阿源：「光靠菜鳥根本辦不成事，還是我來吧。」',
+        '吉田：「不愧是阿源前輩！聽說您對陷阱也很內行對吧！」',
+        '阿源：「這種老掉牙的陷阱，對我可沒用。」',
+        '房東：「哎呀，那我們也來擺些新陷阱試試看吧。」'
+      ]
+    },
+    {
+      title: '本來想走捷徑的',
+      lines: [
+        '吉田：「這次我一定要走最短路線！」',
+        '房東：「走這邊這條路，說不定比較近喔？」',
+        '吉田：「真的嗎！？太感謝您了！」',
+        '阿源：「喂！別聽敵人的話啊！」'
+      ]
+    },
+    {
+      title: '地下的傳聞',
+      lines: [
+        '吉田：「那棟公寓絕對哪裡怪怪的！」',
+        '阿源：「房客怪就算了，連格局都怪得離譜。」',
+        '房東：「承蒙誇獎，真是太榮幸了。」',
+        '阿源：「我哪是在誇獎你！」'
+      ]
+    },
+    {
+      title: '修理達人亮晶晶',
+      lines: [
+        '亮晶晶：「啊——！是誰把這些設備弄壞的！」',
+        '房東：「好像是拆遷業者幹的呢。」',
+        '亮晶晶：「不可原諒！我要把全部設備都修得亮晶晶的！」',
+        '阿源：「……還會自動修理嗎？這下可麻煩了。」'
+      ]
+    },
+    {
+      title: '破壞王參上',
+      lines: [
+        '權田：「讓開讓開！牆壁跟設備我全都給它砸爛！」',
+        '亮晶晶：「你砸壞一個我就立刻修好一個！」',
+        '權田：「那我就再砸一次！」',
+        '房東：「兩位可別感情變太好了喔。」'
+      ]
+    },
+    {
+      title: '想用硬來的？',
+      lines: [
+        '權田：「這裡煩人的機關也太多了吧！」',
+        '大口怪：「我們才覺得你們煩咧……」',
+        '抖抖妮：「不、不好了！他們又來了啦啦啦！」',
+        '咚隆怪：「……是誰把我吵醒的？」'
+      ]
+    },
+    {
+      title: '愛現妹的豪華套房',
+      lines: [
+        '愛現妹：「怎麼樣？我這間超豪華房間很美吧！」',
+        '吉田：「哇啊……害我也有點想進去參觀一下……」',
+        '房東：「哎呀，您不是來辦拆遷的嗎？」',
+        '愛現妹：「別管那個了，快來看我的房間啦！」'
+      ]
+    },
+    {
+      title: '蓋章主任出馬',
+      lines: [
+        '蓋章主任：「你們到底要失敗幾次才甘心啊！」',
+        '吉田：「對、對不起！」',
+        '蓋章主任：「這次一定要拿到搬遷同意章！」',
+        '房東：「比起印章，我們這裡還是比較歡迎便當喔。」'
+      ]
+    },
+    {
+      title: '公司的面子',
+      lines: [
+        '蓋章主任：「要是被立花部長知道了，我們就完蛋了……」',
+        '阿源：「聽說部長早就知道了喔。」',
+        '吉田：「欸！？部長要來了！？」',
+        '房東：「哎呀，看來要來一位大人物了呢。」'
+      ]
+    },
+    {
+      title: '迷糊的迷路菇',
+      lines: [
+        '迷路菇：「咦……這裡是哪裡呀……」',
+        '房東：「小迷路菇，你的房間在那邊喔。」',
+        '吉田：「救命啊！連我也搞不清楚路了！」',
+        '迷路菇：「那我們就一起迷路吧～」'
+      ]
+    },
+    {
+      title: '拆遷最後通牒',
+      lines: [
+        '蓋章主任：「這是最後一次通牒了！」',
+        '房東：「哎呀，這已經是第幾次『最後』了呢？」',
+        '蓋章主任：「下次可是立花部長親自出馬！」',
+        '大口怪：「……大人物走路會比較安靜嗎？」'
+      ]
+    },
+    {
+      title: '立花部長現身！',
+      lines: [
+        '立花部長：「看來各位讓我們費了不少功夫呢。」',
+        '房東：「哎呀，部長先生，要來杯熱茶嗎？」',
+        '立花部長：「不必了。這棟建築我們一定會請各位騰空交還。」',
+        '房東：「既然這樣，先請您和房客們聊聊吧。」'
+      ]
+    },
+    {
+      title: '怪咖莊的最後一天',
+      lines: [
+        '立花部長：「這真的是最後一次了。全員突擊！」',
+        '吉田：「部長！我真的好怕這棟公寓喔！」',
+        '咚隆怪：「……真是群吵死人的傢伙。」',
+        '房東：「大家，今天稍微加把勁吧！」'
+      ],
+      note: '在這片地下，有著我們無論如何都想守護的家園。'
+    }
+  ];
+
+  const STORY_ENDING_ZH = {
+    title: '我們才沒搬走！',
+    lines: [
+      '吉田：「部長……我們還是回去吧……」',
+      '立花部長：「……我知道了。拆遷計畫即刻撤回。」',
+      '房東：「哎呀呀，那真是太好了。」',
+      '大口怪：「……終於可以安靜睡覺了。」',
+      '抖抖妮：「太好啦啦啦！！」',
+      '咚隆怪：「吵死了！！！」',
+      '就這樣，怪咖莊又恢復了往日的和平。',
+      '有點古怪的房客們，加上有點古怪的房東。',
+      '地下怪咖莊的生活，今天依然熱鬧非凡。',
+      '『絕不搬走！』　THE END',
+      '© 2026 Tovrinea Studio'
+    ]
+  };
+
+  const UNIT_ACT_ZH = {
+    '待機': '待機',
+    '待機中': '待機中',
+    '睡眠': '睡覺中',
+    '睡眠 Zzz': '睡覺中 Zzz',
+    '満腹で睡眠 Zzz': '吃飽睡午覺 Zzz',
+    '起床準備': '準備起床',
+    '起床準備…': '準備起床…',
+    'かみつき！': '大口啃咬！',
+    '追跡': '追擊中',
+    '追跡中': '追擊中',
+    '帰宅・巡回': '回房／巡邏',
+    '帰宅中': '回房中',
+    '警報発動': '拉響警報！',
+    '再発動待ち': '冷卻中',
+    '逃走中': '逃跑中',
+    '警報待機中': '警戒待機',
+    '巡回中': '巡邏中',
+    '巡回待機': '巡邏待機',
+    '設備強化中': '強化設備中',
+    '設備強化へ移動中': '前往強化設備',
+    '設備を強化中': '正在強化設備',
+    '修理対象へ移動中': '前往修理設備',
+    '修理中': '修理中…',
+    '修理完了': '修理完成！',
+    'ドスン！範囲攻撃': '咚隆！範圍重擊',
+    '敵を威嚇中': '威嚇敵人中',
+    '敵に接近中': '逼近敵人中',
+    '音の方向へ移動中': '朝聲音方向前進',
+    '周囲を警戒': '警戒四周',
+    '見栄状態': '大肆炫耀！',
+    '見栄状態・追跡中': '炫耀追擊中',
+    '通常攻撃': '普通攻擊',
+    '通常': '待機中',
+    '敵を誘導中': '誘敵中',
+    '誘導成功': '誘敵成功！',
+    '胞子発動': '釋放毒孢子！'
+  };
+
+  const WAKE_REASON_ZH = {
+    '戦闘': '戰鬥',
+    '騒音装置': '噪音裝置',
+    '警報': '警報',
+    '近くの業者': '附近業者',
+    '物音': '聲響'
+  };
+
   const MOGURU_EVENTS = {
     cant_dig: {
       ja: 'ここは掘れないみたいです……',
       en: 'Looks like we can’t dig here...',
       es: 'Parece que aquí no se puede cavar...',
-      pt: 'Parece que não dá pra cavar aqui...'
+      pt: 'Parece que não dá pra cavar aqui...',
+      zh: '這裡好像挖不動耶……'
     },
     room_created: {
       ja: 'これで新しい部屋ができました！',
       en: 'Hooray, a brand-new room!',
       es: '¡Genial, una habitación nueva!',
-      pt: 'Oba, um quarto novinho!'
+      pt: 'Oba, um quarto novinho!',
+      zh: '太好了，新房間完成了！'
     },
     resident_moved_in: {
       ja: 'どうぞ、よろしくお願いします！',
       en: 'Welcome to Wakeari Manor!',
       es: '¡Bienvenido a la Pensión Wakeari!',
-      pt: 'Bem-vindo à Pensão Wakeari!'
+      pt: 'Bem-vindo à Pensão Wakeari!',
+      zh: '歡迎入住怪咖莊，請多多指教！'
     },
     pak_nap: {
       ja: 'えっ、こんなときに寝るんですか！？',
       en: 'Wait—you’re napping NOW?!',
       es: '¡¿Espera, te duermes AHORA?!',
-      pt: 'Ué, vai cochilar justo AGORA?!'
+      pt: 'Ué, vai cochilar justo AGORA?!',
+      zh: '欸！？竟然挑這種時候睡午覺！？'
     },
     bibi_alarm: {
       ja: 'ひゃっ！ また誰か来たんですか！？',
       en: 'Eek! More visitors already?!',
       es: '¡Ay! ¡¿Ya llegaron más visitas?!',
-      pt: 'Ai! Já chegou mais visita?!'
+      pt: 'Ai! Já chegou mais visita?!',
+      zh: '呀！又有誰來了嗎！？'
     },
     dos_wake: {
       ja: 'お、起きたー！！',
       en: 'H-He’s awake!!',
       es: '¡¡S-se despertó!!',
-      pt: 'E-Ele acordou!!'
+      pt: 'E-Ele acordou!!',
+      zh: '醒、醒過來了——！！'
     },
     no_funds: {
       ja: 'あれっ、お金が足りない……',
       en: 'Uh-oh, we’re short on Funds...',
       es: 'Uy, nos faltan Fondos...',
-      pt: 'Opa, faltou Caixa...'
+      pt: 'Opa, faltou Caixa...',
+      zh: '咦，管理費不夠了……'
     },
     dig_ok: {
       ja: 'よいしょ、よいしょ！',
       en: 'Heave-ho, dig away!',
       es: '¡Ánimo, a cavar!',
-      pt: 'Força, bora cavar!'
+      pt: 'Força, bora cavar!',
+      zh: '嘿咻、嘿咻！'
     },
     wave_start: {
       ja: 'みんな、立ち退き業者が来ましたー！',
       en: 'Everyone, the eviction crew is here!',
       es: '¡Chicos, llegó la cuadrilla de desalojo!',
-      pt: 'Pessoal, a equipe de despejo chegou!'
+      pt: 'Pessoal, a equipe de despejo chegou!',
+      zh: '大家注意，拆遷業者來了——！'
     },
     win: {
       ja: 'やった！ 今日も守れました！',
       en: 'We did it! Safe for another day!',
       es: '¡Lo logramos! ¡A salvo otro día!',
-      pt: 'Conseguimos! Salvos por hoje!'
+      pt: 'Conseguimos! Salvos por hoje!',
+      zh: '太棒了！今天也成功守住了！'
     },
     lose: {
       ja: 'そ、そんなぁ……',
       en: 'N-No way...!',
       es: '¡N-no puede ser...!',
-      pt: 'N-Não pode ser...!'
+      pt: 'N-Não pode ser...!',
+      zh: '怎、怎麼會這樣……'
     },
     base: {
       ja: '今日から僕が大家さん……大丈夫かなぁ',
       en: 'I’m the landlord starting today... hope I can do this!',
       es: 'Desde hoy soy el casero... ¡espero poder con esto!',
-      pt: 'A partir de hoje sou o síndico... tomara que dê certo!'
+      pt: 'A partir de hoje sou o síndico... tomara que dê certo!',
+      zh: '今天起我就是房東了……真的沒問題嗎？'
     }
   };
 
@@ -1228,57 +1586,63 @@ window.WakeariI18n = (() => {
       '立ち退きません！ ～地下のわけあり荘～',
       "We Won't Move Out! ~The Quirky Basement Manor~",
       '¡No Nos Mudamos! ~La Pensión del Sótano~',
-      'Não Vamos Sair! ~Pensão do Porão~'
+      'Não Vamos Sair! ~Pensão do Porão~',
+      '絕不搬走！ ～地下怪咖莊～'
     );
 
-    const setText = (id, jaText, enText, esText, ptText) => {
+    const setText = (id, jaText, enText, esText, ptText, zhText) => {
       const el = document.getElementById(id);
-      if (el) el.textContent = pick(jaText, enText, esText, ptText);
+      if (el) el.textContent = pick(jaText, enText, esText, ptText, zhText);
     };
-    const setAttr = (id, attr, jaVal, enVal, esVal, ptVal) => {
+    const setAttr = (id, attr, jaVal, enVal, esVal, ptVal, zhVal) => {
       const el = document.getElementById(id);
-      if (el) el.setAttribute(attr, pick(jaVal, enVal, esVal, ptVal));
+      if (el) el.setAttribute(attr, pick(jaVal, enVal, esVal, ptVal, zhVal));
     };
 
-    // Language cycle button in shell dock (ja -> en -> es -> pt-BR -> ja)
+    // Language cycle button in shell dock (ja -> en -> es -> pt-BR -> zh-TW -> ja)
     const langBtn = document.getElementById('langToggleBtn');
     if (langBtn) {
-      if (currentLang === 'pt-BR') {
+      if (currentLang === 'zh-TW') {
         langBtn.innerHTML =
-          '<span class="lang-pill">PT-BR</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span>';
-        langBtn.setAttribute('aria-label', 'Trocar idioma (Português / 日本語 / English / Español)');
-        langBtn.setAttribute('title', 'Trocar idioma → 日本語');
+          '<span class="lang-pill">繁體中文</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span><span class="lang-sep">/</span><span class="lang-alt">PT-BR</span>';
+        langBtn.setAttribute('aria-label', '切換語言（繁體中文／日本語／English／Español／PT-BR）');
+        langBtn.setAttribute('title', '切換語言 → 日本語');
+      } else if (currentLang === 'pt-BR') {
+        langBtn.innerHTML =
+          '<span class="lang-pill">PT-BR</span><span class="lang-sep">/</span><span class="lang-alt">繁體中文</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span>';
+        langBtn.setAttribute('aria-label', 'Trocar idioma (PT-BR / 繁體中文 / 日本語 / English / Español)');
+        langBtn.setAttribute('title', 'Trocar idioma → 繁體中文');
       } else if (currentLang === 'es') {
         langBtn.innerHTML =
-          '<span class="lang-pill">ES</span><span class="lang-sep">/</span><span class="lang-alt">PT-BR</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span>';
-        langBtn.setAttribute('aria-label', 'Cambiar idioma (Español / PT-BR / 日本語 / English)');
+          '<span class="lang-pill">ES</span><span class="lang-sep">/</span><span class="lang-alt">PT-BR</span><span class="lang-sep">/</span><span class="lang-alt">繁體中文</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span>';
+        langBtn.setAttribute('aria-label', 'Cambiar idioma (Español / PT-BR / 繁體中文 / 日本語 / English)');
         langBtn.setAttribute('title', 'Cambiar a Português (PT-BR)');
       } else if (currentLang === 'en') {
         langBtn.innerHTML =
-          '<span class="lang-pill">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span><span class="lang-sep">/</span><span class="lang-alt">PT-BR</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span>';
-        langBtn.setAttribute('aria-label', 'Switch language (English / Español / PT-BR / 日本語)');
+          '<span class="lang-pill">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span><span class="lang-sep">/</span><span class="lang-alt">PT-BR</span><span class="lang-sep">/</span><span class="lang-alt">繁體中文</span><span class="lang-sep">/</span><span class="lang-alt">日本語</span>';
+        langBtn.setAttribute('aria-label', 'Switch language (English / Español / PT-BR / 繁體中文 / 日本語)');
         langBtn.setAttribute('title', 'Switch to Español');
       } else {
         langBtn.innerHTML =
-          '<span class="lang-pill">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span><span class="lang-sep">/</span><span class="lang-alt">PT-BR</span>';
-        langBtn.setAttribute('aria-label', '言語切り替え (日本語 / English / Español / PT-BR)');
+          '<span class="lang-pill">日本語</span><span class="lang-sep">/</span><span class="lang-alt">EN</span><span class="lang-sep">/</span><span class="lang-alt">ES</span><span class="lang-sep">/</span><span class="lang-alt">PT-BR</span><span class="lang-sep">/</span><span class="lang-alt">繁體中文</span>';
+        langBtn.setAttribute('aria-label', '言語切り替え (日本語 / English / Español / PT-BR / 繁體中文)');
         langBtn.setAttribute('title', 'Switch to English (英語)');
       }
     }
 
-    setText('fsRecommendNote', '▲ 全画面プレイがおすすめ！', '▲ Fullscreen recommended!', '▲ ¡Mejor en pantalla completa!', '▲ Melhor em tela cheia!');
+    setText('fsRecommendNote', '▲ 全画面プレイがおすすめ！', '▲ Fullscreen recommended!', '▲ ¡Mejor en pantalla completa!', '▲ Melhor em tela cheia!', '▲ 推薦使用全螢幕遊玩！');
     const installSpan = document.querySelector('#installBtn span');
-    if (installSpan) installSpan.textContent = pick('アプリとしてインストール', 'Install App', 'Instalar App', 'Instalar App');
-    setAttr('installBtn', 'aria-label', 'アプリとしてインストール', 'Install App', 'Instalar App', 'Instalar App');
+    if (installSpan) installSpan.textContent = pick('アプリとしてインストール', 'Install App', 'Instalar App', 'Instalar App', '安裝為應用程式');
+    setAttr('installBtn', 'aria-label', 'アプリとしてインストール', 'Install App', 'Instalar App', 'Instalar App', '安裝為應用程式');
 
     const saveSpan = document.querySelector('#saveTransferBtn span');
-    if (saveSpan) saveSpan.textContent = pick('💾 セーブ引き継ぎ', '💾 Save Backup', '💾 Respaldo', '💾 Backup');
-    setAttr('saveTransferBtn', 'aria-label', 'セーブデータの書き出し・復元', 'Export / Restore Save Data', 'Exportar / Restaurar partida', 'Exportar / Restaurar save');
+    if (saveSpan) saveSpan.textContent = pick('💾 セーブ引き継ぎ', '💾 Save Backup', '💾 Respaldo', '💾 Backup', '💾 存檔備份');
+    setAttr('saveTransferBtn', 'aria-label', 'セーブデータの書き出し・復元', 'Export / Restore Save Data', 'Exportar / Restaurar partida', 'Exportar / Restaurar save', '匯出／還原存檔資料');
 
     const updText = document.querySelector('#pwaUpdateBanner .pwa-update-text');
-    if (updText) updText.textContent = pick('✨ 新しいバージョンが準備できました', '✨ A new version is ready', '✨ Hay una nueva versión lista', '✨ Nova versão disponível');
-    setText('pwaUpdateApplyBtn', '今すぐ更新', 'Update Now', 'Actualizar', 'Atualizar');
-    setText('pwaUpdateLaterBtn', 'あとで', 'Later', 'Luego', 'Depois');
+    if (updText) updText.textContent = pick('✨ 新しいバージョンが準備できました', '✨ A new version is ready', '✨ Hay una nueva versión lista', '✨ Nova versão disponível', '✨ 新版本已準備就緒');
+    setText('pwaUpdateApplyBtn', '今すぐ更新', 'Update Now', 'Actualizar', 'Atualizar', '立即更新');
+    setText('pwaUpdateLaterBtn', 'あとで', 'Later', 'Luego', 'Depois', '稍後再說');
 
     const offSpan = document.querySelector('#offlineBadge span:last-child');
     if (offSpan) {
@@ -1286,11 +1650,12 @@ window.WakeariI18n = (() => {
         'オフラインモード（保存済みデータでプレイ中）',
         'Offline Mode (Playing cached build)',
         'Modo sin conexión (versión guardada)',
-        'Modo offline (jogando versão salva)'
+        'Modo offline (jogando versão salva)',
+        '離線模式（正使用已儲存的版本遊玩）'
       );
     }
 
-    setText('rotateDismissBtn', 'このまま続ける', 'Continue Anyway', 'Seguir así', 'Continuar assim');
+    setText('rotateDismissBtn', 'このまま続ける', 'Continue Anyway', 'Seguir así', 'Continuar assim', '維持目前畫面繼續');
 
     // Fullscreen iOS Help Modal
     setText(
@@ -1298,7 +1663,8 @@ window.WakeariI18n = (() => {
       'iPhone / iPad で全画面表示にする方法',
       'How to Play Fullscreen on iPhone / iPad',
       'Pantalla completa en iPhone / iPad',
-      'Tela cheia no iPhone / iPad'
+      'Tela cheia no iPhone / iPad',
+      '在 iPhone／iPad 上使用全螢幕的方法'
     );
     const fsHelpCard = document.querySelector('#fullscreenHelpModal .fs-help-card');
     if (fsHelpCard) {
@@ -1308,7 +1674,8 @@ window.WakeariI18n = (() => {
           'お使いのブラウザーは全画面APIに未対応のため、ホーム画面に追加して起動するとアドレスバーなしで全画面のように遊べます。',
           'Your browser does not support the Fullscreen API. Add this game to your Home Screen to launch it without browser bars.',
           'Tu navegador no admite pantalla completa directa. Añade el juego a la pantalla de inicio para abrirlo sin barras.',
-          'Seu navegador não suporta tela cheia direta. Adicione o jogo à Tela de Início para abrir sem barras.'
+          'Seu navegador não suporta tela cheia direta. Adicione o jogo à Tela de Início para abrir sem barras.',
+          '您目前的瀏覽器不支援直接切換全螢幕。請將本遊戲加入主畫面後再開啟，即可隱藏網址列、像全螢幕一樣遊玩。'
         );
       }
       const ol = fsHelpCard.querySelector('.fs-help-steps');
@@ -1317,12 +1684,13 @@ window.WakeariI18n = (() => {
           '<li>画面下部（または上部）の「共有」ボタンをタップ</li><li>「ホーム画面に追加」を選択して追加</li><li>ホーム画面の「わけあり荘」アイコンから起動</li>',
           '<li>Tap the <strong>Share</strong> button in Safari</li><li>Select <strong>Add to Home Screen</strong></li><li>Launch from the <strong>Wakeari Manor</strong> icon on your Home Screen</li>',
           '<li>Toca el botón <strong>Compartir</strong> en Safari</li><li>Selecciona <strong>Añadir a pantalla de inicio</strong></li><li>Ábrelo desde el ícono <strong>Pensión Wakeari</strong></li>',
-          '<li>Toque no botão <strong>Compartilhar</strong> no Safari</li><li>Selecione <strong>Adicionar à Tela de Início</strong></li><li>Abra pelo ícone <strong>Pensão Wakeari</strong></li>'
+          '<li>Toque no botão <strong>Compartilhar</strong> no Safari</li><li>Selecione <strong>Adicionar à Tela de Início</strong></li><li>Abra pelo ícone <strong>Pensão Wakeari</strong></li>',
+          '<li>點選 Safari 畫面下方（或上方）的<strong>「分享」</strong>按鈕</li><li>選擇<strong>「加入主畫面」</strong>並確認新增</li><li>從主畫面點選<strong>「怪咖莊」</strong>圖示開啟遊戲</li>'
         );
       }
     }
-    setText('fullscreenHelpClose', '通常表示のまま遊ぶ', 'Play in Normal View', 'Jugar en vista normal', 'Jogar no modo normal');
-    setText('installHelpClose', 'とじる', 'Close', 'Cerrar', 'Fechar');
+    setText('fullscreenHelpClose', '通常表示のまま遊ぶ', 'Play in Normal View', 'Jugar en vista normal', 'Jogar no modo normal', '維持一般畫面遊玩');
+    setText('installHelpClose', 'とじる', 'Close', 'Cerrar', 'Fechar', '關閉');
 
     // Save Transfer Modal
     setText(
@@ -1330,7 +1698,8 @@ window.WakeariI18n = (() => {
       '💾 セーブデータの引き継ぎ・バックアップ',
       '💾 Save Data Backup & Transfer',
       '💾 Respaldo y Transferencia',
-      '💾 Backup e Transferência'
+      '💾 Backup e Transferência',
+      '💾 存檔備份與轉移'
     );
     const saveCard = document.querySelector('#saveTransferModal .save-card');
     if (saveCard) {
@@ -1340,29 +1709,31 @@ window.WakeariI18n = (() => {
           '進行状況・物語の解放記録・音量設定などをまとめて書き出し／復元できます。iPhone等でブラウザー版からホーム画面アプリ版へデータを移す際にもご利用ください。',
           'Export or restore your progress, unlocked chapters, audio settings, and language preference. Great for moving saves between browser and Home Screen app.',
           'Exporta o restaura tu progreso, capítulos, audio e idioma. Ideal para mover tu partida entre navegador y app instalada.',
-          'Exporte ou restaure seu progresso, capítulos, áudio e idioma. Ótimo para mover o save entre o navegador e o app instalado.'
+          'Exporte ou restaure seu progresso, capítulos, áudio e idioma. Ótimo para mover o save entre o navegador e o app instalado.',
+          '可一次匯出或還原遊戲進度、故事解鎖紀錄、音量與語言設定。在 iPhone 等裝置上從瀏覽器版轉移存檔到主畫面應用程式版時也非常實用。'
         );
       }
       const h3s = saveCard.querySelectorAll('h3');
-      if (h3s[0]) h3s[0].textContent = pick('1. 現在のセーブデータを書き出す', '1. Export Current Save Data', '1. Exportar partida actual', '1. Exportar save atual');
-      if (h3s[1]) h3s[1].textContent = pick('2. バックアップから復元する', '2. Restore from Backup', '2. Restaurar desde respaldo', '2. Restaurar de um backup');
+      if (h3s[0]) h3s[0].textContent = pick('1. 現在のセーブデータを書き出す', '1. Export Current Save Data', '1. Exportar partida actual', '1. Exportar save atual', '1. 匯出目前的存檔資料');
+      if (h3s[1]) h3s[1].textContent = pick('2. バックアップから復元する', '2. Restore from Backup', '2. Restaurar desde respaldo', '2. Restaurar de um backup', '2. 從備份資料還原');
     }
-    setText('saveCopyBtn', 'コピーする', 'Copy', 'Copiar', 'Copiar');
-    setText('saveDownloadBtn', 'ファイル保存 (.json)', 'Download (.json)', 'Descargar (.json)', 'Baixar (.json)');
+    setText('saveCopyBtn', 'コピーする', 'Copy', 'Copiar', 'Copiar', '複製');
+    setText('saveDownloadBtn', 'ファイル保存 (.json)', 'Download (.json)', 'Descargar (.json)', 'Baixar (.json)', '下載檔案 (.json)');
     setAttr(
       'saveImportArea',
       'placeholder',
       'ここにバックアップデータ（JSON）を貼り付けるか、下のボタンからファイルを選択してください',
       'Paste your backup JSON here, or choose a file below',
       'Pega aquí tu respaldo JSON o elige un archivo abajo',
-      'Cole aqui seu backup JSON ou escolha um arquivo abaixo'
+      'Cole aqui seu backup JSON ou escolha um arquivo abaixo',
+      '請在此貼上備份資料（JSON），或點選下方按鈕選擇檔案'
     );
     const fileLabel = document.querySelector('#saveTransferModal .save-file-label');
     if (fileLabel && fileLabel.firstChild && fileLabel.firstChild.nodeType === 3) {
-      fileLabel.firstChild.nodeValue = pick('JSONファイルを選択\n          ', 'Choose JSON File\n          ', 'Elegir archivo JSON\n          ', 'Escolher arquivo JSON\n          ');
+      fileLabel.firstChild.nodeValue = pick('JSONファイルを選択\n          ', 'Choose JSON File\n          ', 'Elegir archivo JSON\n          ', 'Escolher arquivo JSON\n          ', '選擇 JSON 檔案\n          ');
     }
-    setText('saveImportBtn', 'セーブデータを復元', 'Restore Save', 'Restaurar partida', 'Restaurar save');
-    setText('saveModalClose', 'とじる', 'Close', 'Cerrar', 'Fechar');
+    setText('saveImportBtn', 'セーブデータを復元', 'Restore Save', 'Restaurar partida', 'Restaurar save', '還原存檔資料');
+    setText('saveModalClose', 'とじる', 'Close', 'Cerrar', 'Fechar', '關閉');
   }
 
   applyHtmlLang(currentLang);
@@ -1374,6 +1745,7 @@ window.WakeariI18n = (() => {
     isEn,
     isEs,
     isPt,
+    isZh,
     setLang,
     toggleLang,
     onChange,
@@ -1403,6 +1775,14 @@ window.WakeariI18n = (() => {
     STORY_ENDING_PT,
     UNIT_ACT_PT,
     WAKE_REASON_PT,
+    RESIDENTS_ZH,
+    ENEMIES_ZH,
+    EQUIPMENT_ZH,
+    STAGES_ZH,
+    STORY_CHAPTERS_ZH,
+    STORY_ENDING_ZH,
+    UNIT_ACT_ZH,
+    WAKE_REASON_ZH,
     MOGURU_EVENTS
   };
 })();

@@ -11,6 +11,10 @@
   font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
   pointer-events:none;
 }
+html[data-lang="zh-TW"] #audioDock,
+html[lang="zh-TW"] #audioDock{
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC","Source Han Sans TC",sans-serif;
+}
 body:has(#modal.wake-title-screen:not(.hidden)) #audioDock{
   top:12px;
   left:14px;
@@ -168,6 +172,9 @@ body:has(#storyOverlay:not(.hidden)) #audioDock{
   background:#2d7858;
   border-color:#225c43;
   color:#fff8e6;
+}
+.audio-lang-row .audio-row-controls .audio-lang-btn:last-child:nth-child(odd){
+  grid-column:1 / -1;
 }
 @media(max-width:800px){
   #audioDock{
