@@ -920,7 +920,7 @@ const WakeariAudio = (() => {
   // --- Audio UI Dock (Mounted on document.body so it stays active even when .app-shell is inert) ---
   function mountUI() {
     if (document.getElementById('audioDock')) return;
-    const t = (ja, en, es, pt, zh) => (window.WakeariI18n ? window.WakeariI18n.pick(ja, en, es, pt, zh) : ja);
+    const t = (ja, en, es, pt, zh, ko) => (window.WakeariI18n ? window.WakeariI18n.pick(ja, en, es, pt, zh, ko) : ja);
 
     const dock = document.createElement('div');
     dock.id = 'audioDock';
@@ -960,6 +960,7 @@ const WakeariAudio = (() => {
               <button type="button" class="audio-lang-btn" id="audioLangEsBtn">Español</button>
               <button type="button" class="audio-lang-btn" id="audioLangPtBtn">PT-BR</button>
               <button type="button" class="audio-lang-btn" id="audioLangZhBtn">繁體中文</button>
+              <button type="button" class="audio-lang-btn" id="audioLangKoBtn">한국어</button>
             </div>
           </div>
         </div>
@@ -978,6 +979,7 @@ const WakeariAudio = (() => {
     const langEsBtn = dock.querySelector('#audioLangEsBtn');
     const langPtBtn = dock.querySelector('#audioLangPtBtn');
     const langZhBtn = dock.querySelector('#audioLangZhBtn');
+    const langKoBtn = dock.querySelector('#audioLangKoBtn');
     const bgmMuteBtn = dock.querySelector('#bgmMuteBtn');
     const sfxMuteBtn = dock.querySelector('#sfxMuteBtn');
     const bgmSlider = dock.querySelector('#bgmSlider');
@@ -999,22 +1001,23 @@ const WakeariAudio = (() => {
       sfxMuteBtn.setAttribute('aria-pressed', String(prefs.sfxEnabled));
 
       const allOff = (!prefs.bgmEnabled || bgmVal === 0) && (!prefs.sfxEnabled || sfxVal === 0);
-      toggleBtn.textContent = allOff ? t('🔇 消音', '🔇 Muted', '🔇 Silencio', '🔇 Mudo', '🔇 靜音') : t('♪ 音量', '♪ Sound', '♪ Sonido', '♪ Som', '♪ 音量');
-      toggleBtn.title = t('BGM・効果音・言語設定', 'Audio & Language Settings', 'Ajustes de audio e idioma', 'Ajustes de som e idioma', '音效與語言設定');
+      toggleBtn.textContent = allOff ? t('🔇 消音', '🔇 Muted', '🔇 Silencio', '🔇 Mudo', '🔇 靜音', '🔇 음소거') : t('♪ 音量', '♪ Sound', '♪ Sonido', '♪ Som', '♪ 音量', '♪ 소리');
+      toggleBtn.title = t('BGM・効果音・言語設定', 'Audio & Language Settings', 'Ajustes de audio e idioma', 'Ajustes de som e idioma', '音效與語言設定', '소리 및 언어 설정');
       toggleBtn.classList.toggle('is-muted', allOff);
-      popover.setAttribute('aria-label', t('サウンド・言語設定', 'Audio & Language Settings', 'Ajustes de audio e idioma', 'Ajustes de som e idioma', '音效與語言設定'));
-      if (popTitle) popTitle.textContent = t('♪ サウンド・設定', '♪ Sound & Settings', '♪ Sonido y Ajustes', '♪ Som e Ajustes', '♪ 音效・設定');
-      if (closeBtn) closeBtn.textContent = t('閉じる', 'Close', 'Cerrar', 'Fechar', '關閉');
-      if (sfxLabel) sfxLabel.textContent = t('効果音', 'SFX', 'Efectos', 'Efeitos', '音效');
-      bgmSlider.setAttribute('aria-label', t('BGM音量', 'BGM Volume', 'Volumen BGM', 'Volume BGM', '背景音樂音量'));
-      sfxSlider.setAttribute('aria-label', t('効果音音量', 'SFX Volume', 'Volumen de efectos', 'Volume dos efeitos', '音效音量'));
-      if (langRowLabel) langRowLabel.textContent = t('🌐 言語', '🌐 Language', '🌐 Idioma', '🌐 Idioma', '🌐 語言');
+      popover.setAttribute('aria-label', t('サウンド・言語設定', 'Audio & Language Settings', 'Ajustes de audio e idioma', 'Ajustes de som e idioma', '音效與語言設定', '소리 및 언어 설정'));
+      if (popTitle) popTitle.textContent = t('♪ サウンド・設定', '♪ Sound & Settings', '♪ Sonido y Ajustes', '♪ Som e Ajustes', '♪ 音效・設定', '♪ 소리 및 설정');
+      if (closeBtn) closeBtn.textContent = t('閉じる', 'Close', 'Cerrar', 'Fechar', '關閉', '닫기');
+      if (sfxLabel) sfxLabel.textContent = t('効果音', 'SFX', 'Efectos', 'Efeitos', '音效', '효과음');
+      bgmSlider.setAttribute('aria-label', t('BGM音量', 'BGM Volume', 'Volumen BGM', 'Volume BGM', '背景音樂音量', 'BGM 음량'));
+      sfxSlider.setAttribute('aria-label', t('効果音音量', 'SFX Volume', 'Volumen de efectos', 'Volume dos efeitos', '音效音量', '효과음 음량'));
+      if (langRowLabel) langRowLabel.textContent = t('🌐 言語', '🌐 Language', '🌐 Idioma', '🌐 Idioma', '🌐 語言', '🌐 언어');
       const cur = window.WakeariI18n ? window.WakeariI18n.getLang() : 'ja';
       if (langJaBtn) langJaBtn.setAttribute('aria-pressed', String(cur === 'ja'));
       if (langEnBtn) langEnBtn.setAttribute('aria-pressed', String(cur === 'en'));
       if (langEsBtn) langEsBtn.setAttribute('aria-pressed', String(cur === 'es'));
       if (langPtBtn) langPtBtn.setAttribute('aria-pressed', String(cur === 'pt-BR'));
       if (langZhBtn) langZhBtn.setAttribute('aria-pressed', String(cur === 'zh-TW'));
+      if (langKoBtn) langKoBtn.setAttribute('aria-pressed', String(cur === 'ko-KR'));
     }
 
     function setOpen(open) {
@@ -1063,6 +1066,12 @@ const WakeariAudio = (() => {
       langZhBtn.addEventListener('click', () => {
         playSfx('ui_click');
         window.WakeariI18n?.setLang('zh-TW');
+      });
+    }
+    if (langKoBtn) {
+      langKoBtn.addEventListener('click', () => {
+        playSfx('ui_click');
+        window.WakeariI18n?.setLang('ko-KR');
       });
     }
 

@@ -15,6 +15,12 @@ html[data-lang="zh-TW"] #audioDock,
 html[lang="zh-TW"] #audioDock{
   font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC","Source Han Sans TC",sans-serif;
 }
+html[data-lang="ko-KR"] #audioDock,
+html[lang="ko-KR"] #audioDock{
+  font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",sans-serif;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
 body:has(#modal.wake-title-screen:not(.hidden)) #audioDock{
   top:12px;
   left:14px;

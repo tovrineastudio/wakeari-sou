@@ -28,6 +28,14 @@ html[lang="zh-TW"],
 html[lang="zh-TW"] body{
   font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC","Source Han Sans TC",sans-serif;
 }
+html[data-lang="ko-KR"],
+html[data-lang="ko-KR"] body,
+html[lang="ko-KR"],
+html[lang="ko-KR"] body{
+  font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",sans-serif;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
 
 /* Invisible probe to measure CSS safe-area insets in pixels */
 #safe-area-probe{

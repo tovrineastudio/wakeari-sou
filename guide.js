@@ -37,10 +37,11 @@ const WakeariGuide = (() => {
   const isEs = () => getLang() === 'es';
   const isPt = () => getLang() === 'pt-BR';
   const isZh = () => getLang() === 'zh-TW';
-  const t = (ja, en, es, pt, zh) =>
+  const isKo = () => getLang() === 'ko-KR';
+  const t = (ja, en, es, pt, zh, ko) =>
     typeof window !== 'undefined' && window.WakeariI18n && window.WakeariI18n.pick
-      ? window.WakeariI18n.pick(ja, en, es, pt, zh)
-      : isZh() && zh != null ? zh : isPt() && pt != null ? pt : isEs() && es != null ? es : isEn() ? en : ja;
+      ? window.WakeariI18n.pick(ja, en, es, pt, zh, ko)
+      : isKo() && ko != null ? ko : isZh() && zh != null ? zh : isPt() && pt != null ? pt : isEs() && es != null ? es : isEn() ? en : ja;
 
   const STEPS_JA = [
     {
@@ -967,8 +968,193 @@ const WakeariGuide = (() => {
     }
   ];
 
+  const STEPS_KO = [
+    {
+      tabLabel: '1. 규칙',
+      title: '지하의 별난 하숙집을 지켜내자!',
+      caption: '왼쪽 입구에서 오는 철거 업체를 오른쪽 관리실에 도착하기 전(작업 게이지 100% 전)에 모두 물리치세요',
+      visual: () => `
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor">
+            <span class="gv-walker is-marching"><img src="assets/enemies/enemy_yoshida.png" alt="" onerror="this.textContent='👷'"></span>
+          </div>
+          <div class="gv-tile floor">
+            <img src="assets/traps/trap_spike.png" alt="" onerror="this.textContent='📌'">
+            <span class="gv-pop">-20</span>
+          </div>
+          <div class="gv-tile room"><img src="assets/characters/pakuzo.png" alt="" onerror="this.textContent='🍖'"></div>
+          <div class="gv-tile floor"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+        <div class="gv-meter" aria-hidden="true">
+          <span>관리실 작업</span>
+          <span class="gv-meter-bar"><i></i></span>
+          <span>100%면 패배</span>
+        </div>
+      `,
+      points: [
+        '왼쪽 끝 <strong>입구(🚪)</strong>로 침입하는 철거 업체를 오른쪽 끝 <strong>관리실(📜)</strong>에 도달해 점거하기 전에 모두 물리치면 방어 성공입니다.',
+        '철거 업체가 관리실에 도착해 작업이 진행되고, 화면 위쪽 「<strong>관리실 작업</strong>」 게이지가 <strong>100%</strong>가 되면 패배합니다.',
+        '각 스테이지는 「<strong>준비 단계(굴착·배치)</strong>」와 「<strong>침공 단계(자동 전투)</strong>」 2단계로 진행됩니다(총 15화).'
+      ],
+      tip: '처음에는 관리비 150으로 시작해요! 철거 업체를 물리치거나 방어에 성공하면 관리비가 늘어납니다.'
+    },
+    {
+      tabLabel: '2. 파기',
+      title: '단계 ①: 「파기」로 통로를 연결하세요',
+      caption: '「파기」 탭 → 「1칸 파기」를 선택하고, 바닥에 인접한 갈색 벽을 탭해 통로를 뚫어요!',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-tabs">
+            <span class="gv-tab is-picked">⛏ 파기</span>
+            <span class="gv-tab">🏠 입주</span>
+            <span class="gv-tab">🪤 함정</span>
+          </div>
+          <span class="gv-arrow">→</span>
+          <span class="gv-tool is-picked"><img src="assets/icons/icon_dig.png" alt="" onerror="this.style.display='none'">1칸 파기 (-5)</span>
+        </div>
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor"></div>
+          <div class="gv-tile wall is-dig-anim is-green"><span class="gv-hand">👆</span></div>
+          <div class="gv-tile wall is-dig-anim"></div>
+          <div class="gv-tile bedrock" title="암반"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+      `,
+      points: [
+        '오른쪽 도구함에서 「<strong>파기</strong>」 탭 → 「<strong>1칸 파기</strong>(관리비 5)」를 선택하고, 바닥이나 입구·관리실에 맞닿은 벽을 탭하세요.',
+        '<strong>입구부터 관리실까지 통로가 이어져 있지 않으면 침공을 시작할 수 없습니다.</strong>',
+        '회색의 <strong>단단한 암반</strong>과 지도 테두리는 팔 수 없습니다(암반 파괴는 제6화에 해금). 실수하면 「<strong>메우기</strong>(+5)」로 되돌릴 수 있어요.'
+      ],
+      tip: '먼저 암반을 피해 입구에서 관리실까지 한 줄로 길을 이어 보세요!'
+    },
+    {
+      tabLabel: '3. 입주',
+      title: '단계 ②: 「입주」에서 세입자를 배치하세요',
+      caption: '「입주」 탭에서 세입자를 고르고, 초록 테두리가 뜨는 3×3 빈 바닥의 「왼쪽 위 칸」을 탭!',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-tabs">
+            <span class="gv-tab">⛏ 파기</span>
+            <span class="gv-tab is-picked">🏠 입주</span>
+            <span class="gv-tab">🪤 함정</span>
+          </div>
+          <span class="gv-arrow">→</span>
+          <span class="gv-tool is-picked"><img src="assets/characters/pakuzo.png" alt="" onerror="this.style.display='none'">와구몬 (3×3)</span>
+        </div>
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-grid gv-grid-3x3">
+            <div class="gv-tile floor is-room-anim is-green"><span class="gv-hand">👆</span></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"><img src="assets/characters/pakuzo.png" alt="" onerror="this.textContent='🍖'"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+            <div class="gv-tile floor is-room-anim is-green"></div>
+          </div>
+          <div class="gv-tool"><img src="assets/characters/bibirine.png" alt="" onerror="this.style.display='none'">덜덜이 (20)</div>
+        </div>
+      `,
+      points: [
+        '「<strong>입주</strong>」 탭에서 세입자를 선택하고, 필요한 넓이의 빈 바닥 <strong>왼쪽 위 칸</strong>을 탭하면 방과 함께 바로 입주합니다(초기 지도에 3×3 빈터가 3곳 있어요).',
+        '제1화 동료: 근접 공격의 <strong>와구몬</strong>(3×3·비용 25 / 3번 물면 3초 낮잠)과 경보로 아군을 강화하는 <strong>덜덜이</strong>(3×3·비용 20). 제2화에서는 5×4의 <strong>쿵쾅이</strong>도 해금!',
+        '준비 중에는 <strong>지도의 세입자(방)를 클릭한 뒤 다른 빈 바닥을 클릭</strong>(또는 「이사」)하면 무료로 자유롭게 옮길 수 있어요. 「<strong>퇴거</strong>」 시 입주 비용이 전액 환급됩니다.'
+      ],
+      tip: '초록 테두리가 뜨면 배치 OK! 노란색은 공간이나 관리비 부족, 빨간색은 장애물이 있다는 신호예요.'
+    },
+    {
+      tabLabel: '4. 함정',
+      title: '단계 ③: 「함정」을 통로에 설치하세요',
+      caption: '「함정」 탭에서 가시 함정·소음 장치를 고르고, 파 놓은 일반 통로 바닥을 탭!',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <div class="gv-tabs">
+            <span class="gv-tab">⛏ 파기</span>
+            <span class="gv-tab">🏠 입주</span>
+            <span class="gv-tab is-picked">🪤 함정</span>
+          </div>
+          <span class="gv-arrow">→</span>
+          <span class="gv-tool is-picked"><img src="assets/traps/trap_spike.png" alt="" onerror="this.style.display='none'">가시 함정 (15)</span>
+          <span class="gv-tool"><img src="assets/traps/trap_noise.png" alt="" onerror="this.style.display='none'">소음 장치 (15)</span>
+        </div>
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor"><span class="gv-walker is-marching"><img src="assets/enemies/enemy_yoshida.png" alt="" onerror="this.textContent='👷'"></span></div>
+          <div class="gv-tile floor is-green">
+            <img src="assets/traps/trap_spike.png" alt="" onerror="this.textContent='📌'">
+            <span class="gv-hand">👆</span>
+          </div>
+          <div class="gv-tile floor">
+            <img src="assets/traps/trap_noise.png" alt="" onerror="this.textContent='🔔'">
+            <span class="gv-pop">-5</span>
+          </div>
+          <div class="gv-tile floor"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+      `,
+      points: [
+        '「<strong>함정</strong>」 탭에서 설비를 고르고, 세입자 방·입구·관리실이 아닌 <strong>일반 빈 바닥(통로)</strong>을 탭해 설치합니다.',
+        '<strong>가시 함정</strong>(15)은 밟은 적에게 20 피해, <strong>소음 장치</strong>(15)는 범위 피해 5 + 주변 쿵쾅이를 깨웁니다(제4화부터 새 함정도 해금).',
+        '준비 중에는 <strong>지도의 함정을 클릭하고 다른 빈 바닥을 클릭</strong>하면 무료로 이동할 수 있어요. 「<strong>설비 철거</strong>」로 미사용 설비를 치우면 <strong>구매 비용이 전액 환급</strong>됩니다.'
+      ],
+      tip: '먼저 업체가 꼭 지나가는 통로에 「가시 함정」 하나만 놓아도 체력을 크게 깎을 수 있어요!'
+    },
+    {
+      tabLabel: '5. 적 대책',
+      title: '예상 경로와 적 특성을 보고 맞서 싸우세요!',
+      caption: '「예상 경로 ON」으로 업체의 이동 경로를 하늘색으로 확인하고, 적 유형에 맞춰 배치를 연구하세요',
+      visual: () => `
+        <div class="gv-grid" aria-hidden="true">
+          <div class="gv-tile entry"><img src="assets/tiles/tile_entrance(1).png" alt="" onerror="this.style.display='none'"></div>
+          <div class="gv-tile floor is-route"></div>
+          <div class="gv-tile floor is-route"><img src="assets/traps/trap_spike.png" alt="" onerror="this.textContent='📌'"></div>
+          <div class="gv-tile floor is-route"></div>
+          <div class="gv-tile room"><img src="assets/characters/bibirine.png" alt="" onerror="this.textContent='🐰'"></div>
+          <div class="gv-tile office"><img src="assets/tiles/tile_office(1).png" alt="" onerror="this.style.display='none'"></div>
+        </div>
+        <div class="gv-enemy-cards" aria-hidden="true">
+          <div class="gv-enemy-mini"><img src="assets/enemies/enemy_yoshida.png" alt="" onerror="this.style.display='none'"><div><strong>요시다(1화~)</strong><br>우회전 우선 진행</div></div>
+          <div class="gv-enemy-mini"><img src="assets/enemies/enemy_gen.png" alt="" onerror="this.style.display='none'"><div><strong>겐(3화~)</strong><br>가시·구멍 회피</div></div>
+          <div class="gv-enemy-mini"><img src="assets/enemies/enemy_gonda.png" alt="" onerror="this.style.display='none'"><div><strong>곤다(7화~)</strong><br>설비를 파괴함</div></div>
+        </div>
+      `,
+      points: [
+        '도구함의 「<strong>예상 경로 ON/OFF</strong>」(함정 선택 시 자동 ON)를 켜면 업체가 지나가기 쉬운 경로가 하늘색으로 표시됩니다.',
+        '세입자의 <strong>탐지 범위(노란색)</strong>와 함정을 예상 경로에 겹쳐 두면 효율적으로 피해를 줄 수 있어요.',
+        '스테이지가 진행되면 함정을 간파하는 <strong>겐</strong>이나 설비를 부수는 <strong>곤다</strong> 등이 등장합니다. 오른쪽 아래 「<strong>다음 철거 업체</strong>」 예보를 보고 대비하세요.'
+      ],
+      tip: '직선 길보다 살짝 돌아가게 파면 세입자와 함정이 공격할 시간을 더 많이 벌 수 있어요!'
+    },
+    {
+      tabLabel: '6. 전투',
+      title: '준비가 끝나면 철거 업체를 맞이하세요!',
+      caption: '아래 「철거 업체 맞서기」로 전투 시작! 패배해도 배치를 고쳐 몇 번이든 재도전할 수 있어요',
+      visual: () => `
+        <div class="gv-row" aria-hidden="true">
+          <span class="gv-start-btn" style="position:relative">📣 철거 업체 맞서기<span class="gv-hand">👆</span></span>
+        </div>
+        <div class="gv-row" aria-hidden="true">
+          <span class="gv-tool"><img src="assets/icons/icon_pause.png" alt="" onerror="this.style.display='none'">일시정지</span>
+          <span class="gv-tool">▶ ×1</span>
+          <span class="gv-tool">▶▶ ×2</span>
+          <span class="gv-tool" style="position:relative"><img src="assets/icons/icon_money.png" alt="" onerror="this.style.display='none'">분실물 회수<span class="gv-pop is-gold">+10</span></span>
+        </div>
+      `,
+      points: [
+        '<strong>세입자 1명 이상</strong>과 <strong>입구~관리실 통로 연결</strong>이 끝나면, 화면 아래 「<strong>📣 철거 업체 맞서기</strong>」 버튼으로 방어를 시작하세요!',
+        '전투 중에는 세입자와 함정이 자동으로 움직입니다. 위쪽 버튼으로 <strong>일시정지</strong>나 배속 전환(<strong>×1 / ×2</strong>)을 쓸 수 있어요.',
+        '패배해도 결과 화면의 「<strong>배치를 바꿔 재도전</strong>」으로 침공 직전부터 다시 시작할 수 있습니다. 위쪽 「<strong>📖 플레이 방법</strong>」에서 언제든 이 가이드를 다시 열 수 있어요!'
+      ],
+      tip: '준비 완료! 먼저 제1화 지하에서 「파기 → 입주 → 함정」을 직접 해 볼까요?'
+    }
+  ];
+
   function getSteps() {
-    return isZh() ? STEPS_ZH : isPt() ? STEPS_PT : isEs() ? STEPS_ES : isEn() ? STEPS_EN : STEPS_JA;
+    return isKo() ? STEPS_KO : isZh() ? STEPS_ZH : isPt() ? STEPS_PT : isEs() ? STEPS_ES : isEn() ? STEPS_EN : STEPS_JA;
   }
 
   let currentStep = 0;
@@ -983,40 +1169,40 @@ const WakeariGuide = (() => {
     if (dockEl) {
       const btn = dockEl.querySelector('#guideOpenBtn');
       if (btn) {
-        btn.textContent = t('📖 遊び方', '📖 Guide', '📖 Guía', '📖 Guia', '📖 玩法說明');
-        btn.setAttribute('aria-label', t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南'));
-        btn.setAttribute('title', t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南'));
+        btn.textContent = t('📖 遊び方', '📖 Guide', '📖 Guía', '📖 Guia', '📖 玩法說明', '📖 플레이 방법');
+        btn.setAttribute('aria-label', t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南', '플레이 방법 가이드 열기'));
+        btn.setAttribute('title', t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南', '플레이 방법 가이드 열기'));
       }
     }
     if (coachEl) {
-      coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide', 'Guía paso a paso Cap. 1', 'Guia passo a passo Cap. 1', '第 1 話操作引導'));
+      coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide', 'Guía paso a paso Cap. 1', 'Guia passo a passo Cap. 1', '第 1 話操作引導', '제1화 조작 가이드'));
       const gBtn = coachEl.querySelector('#coachGuideBtn');
-      if (gBtn) gBtn.textContent = t('📖 詳しく', '📖 Details', '📖 Ver más', '📖 Ver mais', '📖 詳細說明');
+      if (gBtn) gBtn.textContent = t('📖 詳しく', '📖 Details', '📖 Ver más', '📖 Ver mais', '📖 詳細說明', '📖 자세히');
       const cBtn = coachEl.querySelector('#coachCloseBtn');
-      if (cBtn) cBtn.setAttribute('aria-label', t('ナビを閉じる', 'Hide Guide Bar', 'Ocultar barra guía', 'Ocultar barra guia', '關閉操作引導'));
+      if (cBtn) cBtn.setAttribute('aria-label', t('ナビを閉じる', 'Hide Guide Bar', 'Ocultar barra guía', 'Ocultar barra guia', '關閉操作引導', '가이드 닫기'));
     }
     if (overlayEl) {
       const steps = getSteps();
       const headTitle = overlayEl.querySelector('.guide-head-title');
-      if (headTitle) headTitle.textContent = t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide', '📖 Guía de Pensión Wakeari', '📖 Guia da Pensão Wakeari', '📖 怪咖莊 玩法指南');
+      if (headTitle) headTitle.textContent = t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide', '📖 Guía de Pensión Wakeari', '📖 Guia da Pensão Wakeari', '📖 怪咖莊 玩法指南', '📖 별난 하숙집 플레이 가이드');
       const closeTop = overlayEl.querySelector('#guideCloseTop');
       if (closeTop) {
-        closeTop.textContent = t('✕ 閉じる', '✕ Close', '✕ Cerrar', '✕ Fechar', '✕ 關閉');
-        closeTop.setAttribute('aria-label', t('ガイドを途中で閉じる', 'Close guide', 'Cerrar guía', 'Fechar guia', '關閉玩法指南'));
+        closeTop.textContent = t('✕ 閉じる', '✕ Close', '✕ Cerrar', '✕ Fechar', '✕ 關閉', '✕ 닫기');
+        closeTop.setAttribute('aria-label', t('ガイドを途中で閉じる', 'Close guide', 'Cerrar guía', 'Fechar guia', '關閉玩法指南', '가이드 닫기'));
       }
       const nav = overlayEl.querySelector('#guideStepNav');
       if (nav) {
-        nav.setAttribute('aria-label', t('ガイドのステップ', 'Guide steps', 'Pasos de la guía', 'Passos do guia', '指南步驟'));
+        nav.setAttribute('aria-label', t('ガイドのステップ', 'Guide steps', 'Pasos de la guía', 'Passos do guia', '指南步驟', '가이드 단계'));
         nav.innerHTML = steps
           .map((st, idx) => `<button type="button" class="guide-step-tab" data-guide-step="${idx}">${st.tabLabel}</button>`)
           .join('');
       }
       const prevBtn = overlayEl.querySelector('#guidePrevBtn');
-      if (prevBtn) prevBtn.textContent = t('← 前へ', '← Back', '← Atrás', '← Voltar', '← 上一步');
+      if (prevBtn) prevBtn.textContent = t('← 前へ', '← Back', '← Atrás', '← Voltar', '← 上一步', '← 이전');
       const skipBtn = overlayEl.querySelector('#guideSkipBtn');
-      if (skipBtn) skipBtn.textContent = t('途中で閉じる', 'Skip Guide', 'Saltar guía', 'Pular guia', '先關閉指南');
+      if (skipBtn) skipBtn.textContent = t('途中で閉じる', 'Skip Guide', 'Saltar guía', 'Pular guia', '先關閉指南', '중간에 닫기');
       const moguruImg = overlayEl.querySelector('.guide-moguru-tip img');
-      if (moguruImg) moguruImg.alt = t('大家・モグル', 'Landlord Moguru', 'Casero Moguru', 'Síndico Moguru', '房東莫古魯');
+      if (moguruImg) moguruImg.alt = t('大家・モグル', 'Landlord Moguru', 'Casero Moguru', 'Síndico Moguru', '房東莫古魯', '집주인 모구루');
       renderStep();
     }
     lastCoachSignature = '';
@@ -1027,7 +1213,7 @@ const WakeariGuide = (() => {
     if (dockEl || typeof document === 'undefined' || !document.body) return;
     dockEl = document.createElement('div');
     dockEl.id = 'guideDock';
-    dockEl.innerHTML = `<button id="guideOpenBtn" type="button" aria-label="${t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南')}" title="${t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南')}">${t('📖 遊び方', '📖 Guide', '📖 Guía', '📖 Guia', '📖 玩法說明')}</button>`;
+    dockEl.innerHTML = `<button id="guideOpenBtn" type="button" aria-label="${t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南', '플레이 방법 가이드 열기')}" title="${t('遊び方ガイドを開く', 'Open Beginner Guide', 'Abrir guía rápida', 'Abrir guia rápido', '開啟玩法說明指南', '플레이 방법 가이드 열기')}">${t('📖 遊び方', '📖 Guide', '📖 Guía', '📖 Guia', '📖 玩法說明', '📖 플레이 방법')}</button>`;
     document.body.append(dockEl);
     const btn = dockEl.querySelector('#guideOpenBtn');
     btn.addEventListener('click', (e) => {
@@ -1041,7 +1227,7 @@ const WakeariGuide = (() => {
     if (coachEl || typeof document === 'undefined' || !document.body) return;
     coachEl = document.createElement('aside');
     coachEl.id = 'stage1Coach';
-    coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide', 'Guía paso a paso Cap. 1', 'Guia passo a passo Cap. 1', '第 1 話操作引導'));
+    coachEl.setAttribute('aria-label', t('ステージ1 操作ガイド', 'Chapter 1 Step Guide', 'Guía paso a paso Cap. 1', 'Guia passo a passo Cap. 1', '第 1 話操作引導', '제1화 조작 가이드'));
     coachEl.hidden = true;
     coachEl.innerHTML = `
       <img class="coach-moguru" src="assets/hero/character_moguru(1).png" alt="" onerror="this.style.display='none'">
@@ -1050,8 +1236,8 @@ const WakeariGuide = (() => {
         <span class="coach-text" id="coachText"></span>
       </div>
       <div class="coach-actions">
-        <button type="button" class="coach-mini-btn" id="coachGuideBtn">${t('📖 詳しく', '📖 Details', '📖 Ver más', '📖 Ver mais', '📖 詳細說明')}</button>
-        <button type="button" class="coach-mini-btn" id="coachCloseBtn" aria-label="${t('ナビを閉じる', 'Hide Guide Bar', 'Ocultar barra guía', 'Ocultar barra guia', '關閉操作引導')}">✕</button>
+        <button type="button" class="coach-mini-btn" id="coachGuideBtn">${t('📖 詳しく', '📖 Details', '📖 Ver más', '📖 Ver mais', '📖 詳細說明', '📖 자세히')}</button>
+        <button type="button" class="coach-mini-btn" id="coachCloseBtn" aria-label="${t('ナビを閉じる', 'Hide Guide Bar', 'Ocultar barra guía', 'Ocultar barra guia', '關閉操作引導', '가이드 닫기')}">✕</button>
       </div>
     `;
     document.body.append(coachEl);
@@ -1081,26 +1267,26 @@ const WakeariGuide = (() => {
       <div class="guide-card" id="guideCard">
         <header class="guide-head">
           <div class="guide-head-left">
-            <h2 class="guide-head-title">${t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide', '📖 Guía de Pensión Wakeari', '📖 Guia da Pensão Wakeari', '📖 怪咖莊 玩法指南')}</h2>
+            <h2 class="guide-head-title">${t('📖 わけあり荘 遊び方ガイド', '📖 Wakeari Manor Guide', '📖 Guía de Pensión Wakeari', '📖 Guia da Pensão Wakeari', '📖 怪咖莊 玩法指南', '📖 별난 하숙집 플레이 가이드')}</h2>
             <span class="guide-step-count" id="guideStepCount">1 / ${steps.length}</span>
           </div>
-          <button type="button" class="guide-close-top" id="guideCloseTop" aria-label="${t('ガイドを途中で閉じる', 'Close guide', 'Cerrar guía', 'Fechar guia', '關閉玩法指南')}">${t('✕ 閉じる', '✕ Close', '✕ Cerrar', '✕ Fechar', '✕ 關閉')}</button>
+          <button type="button" class="guide-close-top" id="guideCloseTop" aria-label="${t('ガイドを途中で閉じる', 'Close guide', 'Cerrar guía', 'Fechar guia', '關閉玩法指南', '가이드 닫기')}">${t('✕ 閉じる', '✕ Close', '✕ Cerrar', '✕ Fechar', '✕ 關閉', '✕ 닫기')}</button>
         </header>
-        <nav class="guide-step-nav" id="guideStepNav" aria-label="${t('ガイドのステップ', 'Guide steps', 'Pasos de la guía', 'Passos do guia', '指南步驟')}"></nav>
+        <nav class="guide-step-nav" id="guideStepNav" aria-label="${t('ガイドのステップ', 'Guide steps', 'Pasos de la guía', 'Passos do guia', '指南步驟', '가이드 단계')}"></nav>
         <div class="guide-body" id="guideBody">
           <h3 class="guide-step-title" id="guideStepTitle"></h3>
           <div class="guide-visual" id="guideVisual"></div>
           <ul class="guide-points" id="guidePoints"></ul>
           <div class="guide-moguru-tip">
-            <img src="assets/hero/character_moguru(1).png" alt="${t('大家・モグル', 'Landlord Moguru', 'Casero Moguru', 'Síndico Moguru', '房東莫古魯')}" onerror="this.style.display='none'">
+            <img src="assets/hero/character_moguru(1).png" alt="${t('大家・モグル', 'Landlord Moguru', 'Casero Moguru', 'Síndico Moguru', '房東莫古魯', '집주인 모구루')}" onerror="this.style.display='none'">
             <span id="guideTipText"></span>
           </div>
         </div>
         <footer class="guide-foot">
-          <button type="button" class="guide-btn" id="guidePrevBtn">${t('← 前へ', '← Back', '← Atrás', '← Voltar', '← 上一步')}</button>
+          <button type="button" class="guide-btn" id="guidePrevBtn">${t('← 前へ', '← Back', '← Atrás', '← Voltar', '← 上一步', '← 이전')}</button>
           <div class="guide-foot-right">
-            <button type="button" class="guide-btn is-ghost" id="guideSkipBtn">${t('途中で閉じる', 'Skip Guide', 'Saltar guía', 'Pular guia', '先關閉指南')}</button>
-            <button type="button" class="guide-btn is-primary" id="guideNextBtn">${t('次へ →', 'Next →', 'Siguiente →', 'Próximo →', '下一步 →')}</button>
+            <button type="button" class="guide-btn is-ghost" id="guideSkipBtn">${t('途中で閉じる', 'Skip Guide', 'Saltar guía', 'Pular guia', '先關閉指南', '중간에 닫기')}</button>
+            <button type="button" class="guide-btn is-primary" id="guideNextBtn">${t('次へ →', 'Next →', 'Siguiente →', 'Próximo →', '下一步 →', '다음 →')}</button>
           </div>
         </footer>
       </div>
@@ -1167,7 +1353,9 @@ const WakeariGuide = (() => {
     overlayEl.querySelector('#guideStepTitle').textContent = step.title;
     overlayEl.querySelector('#guideVisual').innerHTML = `${step.visual()}<div class="gv-caption">${step.caption}</div>`;
     overlayEl.querySelector('#guidePoints').innerHTML = step.points.map((p) => `<li>${p}</li>`).join('');
-    overlayEl.querySelector('#guideTipText').textContent = isZh()
+    overlayEl.querySelector('#guideTipText').textContent = isKo()
+      ? `모구루: 「${step.tip}」`
+      : isZh()
       ? `莫古魯：「${step.tip}」`
       : (isPt() || isEs() || isEn())
       ? `Moguru: "${step.tip}"`
@@ -1186,7 +1374,7 @@ const WakeariGuide = (() => {
     prevBtn.disabled = currentStep === 0;
     const isLast = currentStep === steps.length - 1;
     skipBtn.hidden = isLast;
-    nextBtn.textContent = isLast ? t('さあ、始めよう！', 'Let’s Play!', '¡A Jugar!', 'Vamos Jogar!', '開始吧！') : t('次へ →', 'Next →', 'Siguiente →', 'Próximo →', '下一步 →');
+    nextBtn.textContent = isLast ? t('さあ、始めよう！', 'Let’s Play!', '¡A Jugar!', 'Vamos Jogar!', '開始吧！', '자, 시작해 볼까요!') : t('次へ →', 'Next →', 'Siguiente →', 'Próximo →', '下一步 →', '다음 →');
 
     const bodyEl = overlayEl.querySelector('#guideBody');
     if (bodyEl) bodyEl.scrollTop = 0;
@@ -1393,44 +1581,44 @@ const WakeariGuide = (() => {
     let targetTile = null;
 
     if (!info.connected) {
-      stepBadge = t('ステージ1手順 1 / 4（通路を掘る）', 'Ch.1 Step 1 / 4 (Dig a Path)', 'Cap.1 Paso 1 / 4 (Cava un Camino)', 'Cap.1 Passo 1 / 4 (Cave um Caminho)', '第 1 話步驟 1 / 4（挖掘通道）');
+      stepBadge = t('ステージ1手順 1 / 4（通路を掘る）', 'Ch.1 Step 1 / 4 (Dig a Path)', 'Cap.1 Paso 1 / 4 (Cava un Camino)', 'Cap.1 Passo 1 / 4 (Cave um Caminho)', '第 1 話步驟 1 / 4（挖掘通道）', '제1화 단계 1 / 4 (통로 파기)');
       if (info.activeTab !== 'dig') {
-        text = t('右の「⛏ 掘る」タブを選んで、地下の壁を掘ろう！', 'Select the "Dig" tab on the right to carve a hallway!', '¡Elige la pestaña "Cavar" a la derecha para abrir paso!', 'Abra a aba "Cavar" à direita para abrir um corredor!', '點選右側的「⛏ 挖掘」分頁，挖開地下牆壁吧！');
+        text = t('右の「⛏ 掘る」タブを選んで、地下の壁を掘ろう！', 'Select the "Dig" tab on the right to carve a hallway!', '¡Elige la pestaña "Cavar" a la derecha para abrir paso!', 'Abra a aba "Cavar" à direita para abrir um corredor!', '點選右側的「⛏ 挖掘」分頁，挖開地下牆壁吧！', '오른쪽 「⛏ 파기」 탭을 눌러 지하 벽을 파 보세요!');
         targetSelector = '#tabs button[data-tab="dig"]';
       } else if (info.mode !== 'dig') {
-        text = t('「1マス掘る（-5）」を選んで壁をタップしよう！', 'Pick "Dig 1 Tile (-5)" and tap a wall!', '¡Elige "Cavar 1 Casilla (-5)" y toca un muro!', 'Escolha "Cavar 1 Bloco (-5)" e toque numa parede!', '選擇「挖掘1格（-5）」再點選牆壁吧！');
+        text = t('「1マス掘る（-5）」を選んで壁をタップしよう！', 'Pick "Dig 1 Tile (-5)" and tap a wall!', '¡Elige "Cavar 1 Casilla (-5)" y toca un muro!', 'Escolha "Cavar 1 Bloco (-5)" e toque numa parede!', '選擇「挖掘1格（-5）」再點選牆壁吧！', '「1칸 파기(-5)」를 고르고 벽을 탭해 보세요!');
         targetSelector = '#tools button[data-mode="dig"]';
       } else {
         targetTile = findNextDigTile(info.tiles);
-        text = t('光っている壁をタップ！ 入口から管理室まで道をつなごう', 'Tap the glowing wall to connect Entry and Office!', '¡Toca el muro brillante para unir Entrada y Oficina!', 'Toque na parede brilhante para ligar Entrada e Escritório!', '點選發光的牆壁！從入口一路打通到管理室吧');
+        text = t('光っている壁をタップ！ 入口から管理室まで道をつなごう', 'Tap the glowing wall to connect Entry and Office!', '¡Toca el muro brillante para unir Entrada y Oficina!', 'Toque na parede brilhante para ligar Entrada e Escritório!', '點選發光的牆壁！從入口一路打通到管理室吧', '빛나는 벽을 탭! 입구부터 관리실까지 길을 이어 보세요');
       }
     } else if (!info.units || info.units.length === 0) {
-      stepBadge = t('ステージ1手順 2 / 4（住人を配置）', 'Ch.1 Step 2 / 4 (Place a Resident)', 'Cap.1 Paso 2 / 4 (Instala un Vecino)', 'Cap.1 Passo 2 / 4 (Instale um Morador)', '第 1 話步驟 2 / 4（配置房客）');
+      stepBadge = t('ステージ1手順 2 / 4（住人を配置）', 'Ch.1 Step 2 / 4 (Place a Resident)', 'Cap.1 Paso 2 / 4 (Instala un Vecino)', 'Cap.1 Passo 2 / 4 (Instale um Morador)', '第 1 話步驟 2 / 4（配置房客）', '제1화 단계 2 / 4 (세입자 배치)');
       if (info.activeTab !== 'home') {
-        text = t('道がつながった！ 次は「🏠 住まい」タブを押そう', 'Path connected! Now select the "Homes" tab.', '¡Camino listo! Ahora abre la pestaña "Hogar".', 'Caminho ligado! Agora abra a aba "Morar".', '通道打通了！接著點選「🏠 居住」分頁吧');
+        text = t('道がつながった！ 次は「🏠 住まい」タブを押そう', 'Path connected! Now select the "Homes" tab.', '¡Camino listo! Ahora abre la pestaña "Hogar".', 'Caminho ligado! Agora abra a aba "Morar".', '通道打通了！接著點選「🏠 居住」分頁吧', '길이 이어졌어요! 다음은 「🏠 입주」 탭을 눌러 보세요');
         targetSelector = '#tabs button[data-tab="home"]';
       } else if (info.mode !== 'pak' && info.mode !== 'bibi') {
-        text = t('「パクゾー（-25）」か「ビビリーヌ（-20）」を選ぼう！', 'Pick "Chompo (-25)" or "Jitterina (-20)"!', '¡Elige a "Zampón (-25)" o "Tiemblina (-20)"!', 'Escolha "Bocão (-25)" ou "Tremelica (-20)"!', '選擇「大口怪（-25）」或「抖抖妮（-20）」吧！');
+        text = t('「パクゾー（-25）」か「ビビリーヌ（-20）」を選ぼう！', 'Pick "Chompo (-25)" or "Jitterina (-20)"!', '¡Elige a "Zampón (-25)" o "Tiemblina (-20)"!', 'Escolha "Bocão (-25)" ou "Tremelica (-20)"!', '選擇「大口怪（-25）」或「抖抖妮（-20）」吧！', '「와구몬(-25)」이나 「덜덜이(-20)」를 골라 보세요!');
         targetSelector = '#tools button[data-mode="pak"]';
       } else {
         targetTile = findResidentSpot(info.tiles, info.rooms, info.equip);
-        text = t('光っている3×3空き床の「左上マス」をタップして配置！', 'Tap the glowing top-left tile of an open 3×3 area!', '¡Toca la esquina superior izquierda del área 3×3 brillante!', 'Toque no canto superior esquerdo da área 3×3 brilhante!', '點選發光 3×3 空地板的「左上角格」即可配置！');
+        text = t('光っている3×3空き床の「左上マス」をタップして配置！', 'Tap the glowing top-left tile of an open 3×3 area!', '¡Toca la esquina superior izquierda del área 3×3 brillante!', 'Toque no canto superior esquerdo da área 3×3 brilhante!', '點選發光 3×3 空地板的「左上角格」即可配置！', '빛나는 3×3 빈 바닥의 「왼쪽 위 칸」을 탭해 배치하세요!');
       }
     } else if ((!info.equip || Object.keys(info.equip).length === 0) && info.money >= 15) {
-      stepBadge = t('ステージ1手順 3 / 4（罠を仕掛ける）', 'Ch.1 Step 3 / 4 (Set a Trap)', 'Cap.1 Paso 3 / 4 (Pon una Trampa)', 'Cap.1 Passo 3 / 4 (Monte uma Armadilha)', '第 1 話步驟 3 / 4（設置陷阱）');
+      stepBadge = t('ステージ1手順 3 / 4（罠を仕掛ける）', 'Ch.1 Step 3 / 4 (Set a Trap)', 'Cap.1 Paso 3 / 4 (Pon una Trampa)', 'Cap.1 Passo 3 / 4 (Monte uma Armadilha)', '第 1 話步驟 3 / 4（設置陷阱）', '제1화 단계 3 / 4 (함정 설치)');
       if (info.activeTab !== 'trap') {
-        text = t('住人が入居したよ！ 「🪤 罠」タブを押して設備を選ぼう', 'Resident moved in! Open the "Traps" tab next.', '¡Vecino instalado! Abre ahora la pestaña "Trampas".', 'Morador instalado! Agora abra a aba "Armadilhas".', '房客入住了！點選「🪤 陷阱」分頁挑選設備吧');
+        text = t('住人が入居したよ！ 「🪤 罠」タブを押して設備を選ぼう', 'Resident moved in! Open the "Traps" tab next.', '¡Vecino instalado! Abre ahora la pestaña "Trampas".', 'Morador instalado! Agora abra a aba "Armadilhas".', '房客入住了！點選「🪤 陷阱」分頁挑選設備吧', '세입자가 입주했어요! 「🪤 함정」 탭을 눌러 설비를 골라 보세요');
         targetSelector = '#tabs button[data-tab="trap"]';
       } else if (info.mode !== 'spike' && info.mode !== 'noise') {
-        text = t('「トゲ罠（-15）」か「騒音装置（-15）」を選ぼう！', 'Pick "Spike Trap (-15)" or "Noise Maker (-15)"!', '¡Elige "Trampa Púas (-15)" o "Bocina Ruidosa (-15)"!', 'Escolha "Piso Espinhos (-15)" ou "Buzina Alta (-15)"!', '選擇「尖刺陷阱（-15）」或「噪音裝置（-15）」吧！');
+        text = t('「トゲ罠（-15）」か「騒音装置（-15）」を選ぼう！', 'Pick "Spike Trap (-15)" or "Noise Maker (-15)"!', '¡Elige "Trampa Púas (-15)" o "Bocina Ruidosa (-15)"!', 'Escolha "Piso Espinhos (-15)" ou "Buzina Alta (-15)"!', '選擇「尖刺陷阱（-15）」或「噪音裝置（-15）」吧！', '「가시 함정(-15)」이나 「소음 장치(-15)」를 골라 보세요!');
         targetSelector = '#tools button[data-mode="spike"]';
       } else {
         targetTile = findTrapSpot(info.tiles, info.rooms, info.units, info.equip);
-        text = t('光っている通路マスをタップして罠を仕掛けよう！', 'Tap the glowing hallway tile to set your trap!', '¡Toca el pasillo brillante para colocar tu trampa!', 'Toque no corredor brilhante para armar sua armadilha!', '點選發光的通道格來佈置陷阱吧！');
+        text = t('光っている通路マスをタップして罠を仕掛けよう！', 'Tap the glowing hallway tile to set your trap!', '¡Toca el pasillo brillante para colocar tu trampa!', 'Toque no corredor brilhante para armar sua armadilha!', '點選發光的通道格來佈置陷阱吧！', '빛나는 통로 칸을 탭해 함정을 설치하세요!');
       }
     } else {
-      stepBadge = t('ステージ1手順 4 / 4（防衛スタート）', 'Ch.1 Step 4 / 4 (Start Defense)', 'Cap.1 Paso 4 / 4 (¡A Defender!)', 'Cap.1 Passo 4 / 4 (Defender!)', '第 1 話步驟 4 / 4（開始防衛）');
-      text = t('準備OK！ 下の「📣 立ち退き業者を迎える」で戦闘開始！', 'All set! Hit "Bring On the Crew!" below to begin!', '¡Todo listo! Pulsa "¡Que Vengan!" abajo para empezar.', 'Tudo pronto! Clique em "Pode Vir!" abaixo para começar!', '準備就緒！按下方的「📣 迎接拆遷業者」開戰吧！');
+      stepBadge = t('ステージ1手順 4 / 4（防衛スタート）', 'Ch.1 Step 4 / 4 (Start Defense)', 'Cap.1 Paso 4 / 4 (¡A Defender!)', 'Cap.1 Passo 4 / 4 (Defender!)', '第 1 話步驟 4 / 4（開始防衛）', '제1화 단계 4 / 4 (방어 시작)');
+      text = t('準備OK！ 下の「📣 立ち退き業者を迎える」で戦闘開始！', 'All set! Hit "Bring On the Crew!" below to begin!', '¡Todo listo! Pulsa "¡Que Vengan!" abajo para empezar.', 'Tudo pronto! Clique em "Pode Vir!" abaixo para começar!', '準備就緒！按下方的「📣 迎接拆遷業者」開戰吧！', '준비 완료! 아래 「📣 철거 업체 맞서기」로 전투 시작!');
       targetSelector = '#start';
     }
 
